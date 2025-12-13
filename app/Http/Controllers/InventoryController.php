@@ -20,12 +20,17 @@ class InventoryController extends Controller
      */
     public function dashboard(): View
     {
+        $totalValue = Product::selectRaw('SUM(current_stock * cost_price) as total')->value('total') ?? 0;
+        $totalSellingValue = Product::selectRaw('SUM(current_stock * selling_price) as total')->value('total') ?? 0;
+
         $stats = [
             'total_products' => Product::count(),
             'low_stock' => Product::whereRaw('current_stock <= minimum_stock')->count(),
             'out_of_stock' => Product::where('current_stock', 0)->count(),
-            'total_value' => Product::selectRaw('SUM(current_stock * cost_price) as total')->value('total') ?? 0,
-            'total_selling_value' => Product::selectRaw('SUM(current_stock * selling_price) as total')->value('total') ?? 0,
+            'total_value' => $totalValue,
+            'total_selling_value' => $totalSellingValue,
+            'total_value_formatted' => $this->formatCurrency($totalValue),
+            'total_selling_value_formatted' => $this->formatCurrency($totalSellingValue),
         ];
 
         // Recent stock movements
@@ -437,5 +442,21 @@ class InventoryController extends Controller
         return response($csvContent)
             ->header('Content-Type', 'text/csv')
             ->header('Content-Disposition', 'attachment; filename="low_stock_' . date('Y-m-d') . '.csv"');
+    }
+
+    /**
+     * Format currency values for display
+     */
+    private function formatCurrency($value)
+    {
+        if ($value >= 1000000000) {
+            return number_format($value / 1000000000, 1) . 'B';
+        } elseif ($value >= 1000000) {
+            return number_format($value / 1000000, 1) . 'M';
+        } elseif ($value >= 1000) {
+            return number_format($value / 1000, 0) . 'K';
+        } else {
+            return number_format($value, 0);
+        }
     }
 }

@@ -327,11 +327,47 @@ class InvoiceController extends Controller
      */
     public function downloadPdf(Invoice $invoice)
     {
-        $invoice->load(['customer', 'jobCard.vehicle', 'jobCard.items.serviceType', 'jobCard.materials.product']);
+        $invoice->load([
+            'customer', 
+            'jobCard.vehicle', 
+            'jobCard.items.serviceType', 
+            'jobCard.materials.product'
+        ]);
 
-        $pdf = Pdf::loadView('invoices.pdf', compact('invoice'));
+        // Set PDF options for A5 size
+        $pdf = Pdf::loadView('invoices.pdf', compact('invoice'))
+            ->setPaper('a5', 'portrait')
+            ->setOptions([
+                'isHtml5ParserEnabled' => true,
+                'isRemoteEnabled' => true,
+                'defaultFont' => 'arial'
+            ]);
 
         return $pdf->download('invoice-' . $invoice->invoice_number . '.pdf');
+    }
+
+    /**
+     * View invoice PDF inline (for preview).
+     */
+    public function viewPdf(Invoice $invoice)
+    {
+        $invoice->load([
+            'customer', 
+            'jobCard.vehicle', 
+            'jobCard.items.serviceType', 
+            'jobCard.materials.product'
+        ]);
+
+        // Set PDF options for A5 size
+        $pdf = Pdf::loadView('invoices.pdf', compact('invoice'))
+            ->setPaper('a5', 'portrait')
+            ->setOptions([
+                'isHtml5ParserEnabled' => true,
+                'isRemoteEnabled' => true,
+                'defaultFont' => 'arial'
+            ]);
+
+        return $pdf->stream('invoice-' . $invoice->invoice_number . '.pdf');
     }
 
     /**

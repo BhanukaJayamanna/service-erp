@@ -151,7 +151,7 @@
                     <tbody>
                         @foreach($employee->attendances->take(10) as $attendance)
                         <tr>
-                            <td>{{ $attendance->attendance_date->format('M d, Y') }}</td>
+                            <td>{{ $attendance->attendance_date->format('Y/m/d') }}</td>
                             <td>{{ $attendance->clock_in ?? 'N/A' }}</td>
                             <td>{{ $attendance->clock_out ?? 'N/A' }}</td>
                             <td>{{ $attendance->break_start ?? 'N/A' }}</td>

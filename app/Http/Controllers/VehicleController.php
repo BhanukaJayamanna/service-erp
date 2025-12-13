@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Vehicle;
 use App\Models\Customer;
+use App\Models\VehicleDefaultMaterial;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
 
 class VehicleController extends Controller
@@ -54,7 +56,7 @@ class VehicleController extends Controller
             'model' => 'required|string|max:255',
             'vehicle_type' => 'required|in:sedan,suv,hatchback,pickup,van,truck,motorcycle,other',
             'year' => 'nullable|integer|min:1900|max:' . (date('Y') + 1),
-            'license_plate' => 'required|string|max:20|unique:vehicles',
+            'license_plate' => ['required', 'string', 'max:20', 'unique:vehicles', 'regex:/^[A-Z]{3}-[0-9]{4}$/'],
             'vin' => 'nullable|string|max:17|unique:vehicles',
             'color' => 'nullable|string|max:50',
             'fuel_type' => 'required|in:petrol,diesel,hybrid,electric',
@@ -62,7 +64,12 @@ class VehicleController extends Controller
             'customer_id' => 'nullable|exists:customers,id',
             'purchase_date' => 'nullable|date',
             'mileage' => 'nullable|integer|min:0',
-            'notes' => 'nullable|string'
+            'notes' => 'nullable|string',
+            'default_materials' => 'nullable|array',
+            'default_materials.*.product_id' => 'required|exists:products,id',
+            'default_materials.*.quantity' => 'required|numeric|min:0.01'
+        ], [
+            'license_plate.regex' => 'License plate must be in the format XXX-XXXX (e.g., CAA-1234). Only uppercase letters and numbers are allowed.'
         ]);
 
         try {
@@ -75,6 +82,17 @@ class VehicleController extends Controller
                     'mileage' => $request->mileage,
                     'notes' => $request->notes
                 ]);
+            }
+
+            // Save default materials
+            if ($request->has('default_materials') && is_array($request->default_materials)) {
+                foreach ($request->default_materials as $material) {
+                    $vehicle->defaultMaterials()->create([
+                        'product_id' => $material['product_id'],
+                        'default_quantity' => $material['quantity'],
+                        'is_active' => true
+                    ]);
+                }
             }
 
             if ($request->expectsJson()) {
@@ -128,7 +146,7 @@ class VehicleController extends Controller
 
         $validated = $request->validate([
             'customer_id' => 'nullable|exists:customers,id',
-            'registration_number' => 'required|string|max:20|unique:vehicles,license_plate,' . $vehicle->id,
+            'registration_number' => ['required', 'string', 'max:20', 'unique:vehicles,license_plate,' . $vehicle->id, 'regex:/^[A-Z]{3}-[0-9]{4}$/'],
             'make' => 'required|string|max:255',
             'model' => 'required|string|max:255',
             'year' => 'required|digits:4|integer|min:1900|max:' . (date('Y') + 1),
@@ -145,7 +163,12 @@ class VehicleController extends Controller
             'purchase_date' => 'nullable|date',
             'insurance_company' => 'nullable|string|max:255',
             'insurance_expiry' => 'nullable|date',
-            'notes' => 'nullable|string'
+            'notes' => 'nullable|string',
+            'default_materials' => 'nullable|array',
+            'default_materials.*.product_id' => 'required|exists:products,id',
+            'default_materials.*.quantity' => 'required|numeric|min:0.01'
+        ], [
+            'registration_number.regex' => 'License plate must be in the format XXX-XXXX (e.g., CAA-1234). Only uppercase letters and numbers are allowed.'
         ]);
 
         try {
@@ -196,6 +219,20 @@ class VehicleController extends Controller
             } else {
                 // Remove all customer relationships if no customer selected
                 $vehicle->customers()->detach();
+            }
+
+            // Update default materials
+            $vehicle->defaultMaterials()->delete(); // Remove existing
+            if ($request->has('default_materials') && is_array($request->default_materials)) {
+                foreach ($request->default_materials as $material) {
+                    if (!empty($material['product_id']) && !empty($material['quantity'])) {
+                        $vehicle->defaultMaterials()->create([
+                            'product_id' => $material['product_id'],
+                            'default_quantity' => $material['quantity'],
+                            'is_active' => true
+                        ]);
+                    }
+                }
             }
 
             if ($request->expectsJson()) {
@@ -306,5 +343,26 @@ class VehicleController extends Controller
                 'history' => []
             ]);
         }
+    }
+
+    /**
+     * Get default materials for a vehicle.
+     */
+    public function getDefaultMaterials(Vehicle $vehicle): JsonResponse
+    {
+        $defaultMaterials = $vehicle->activeDefaultMaterials->map(function ($defaultMaterial) {
+            return [
+                'id' => $defaultMaterial->product->id,
+                'name' => $defaultMaterial->product->name,
+                'sku' => $defaultMaterial->product->code,
+                'default_quantity' => $defaultMaterial->default_quantity,
+                'unit_price' => $defaultMaterial->product->selling_price ?? 0,
+                'stock_quantity' => $defaultMaterial->product->current_stock ?? 0,
+            ];
+        });
+
+        return response()->json([
+            'materials' => $defaultMaterials
+        ]);
     }
 }

@@ -79,10 +79,13 @@
                                id="registration_number" 
                                name="registration_number" 
                                x-model="form.registration_number"
+                               @input="formatLicensePlate($event)"
                                class="enterprise-input" 
-                               placeholder="e.g., MH12AB1234"
+                               placeholder="e.g., CAA-1234"
+                               maxlength="8"
                                style="text-transform: uppercase;"
                                required>
+                        <p class="mt-1 text-xs text-gray-500">Format: XXX-XXXX (3 letters, dash, 4 numbers)</p>
                     </div>
 
                     <div>
@@ -246,7 +249,8 @@
                                id="purchase_date" 
                                name="purchase_date" 
                                x-model="form.purchase_date"
-                               class="enterprise-input">
+                               class="enterprise-input"
+                               placeholder="yyyy/mm/dd">
                     </div>
                 </div>
 
@@ -267,7 +271,8 @@
                                id="insurance_expiry" 
                                name="insurance_expiry" 
                                x-model="form.insurance_expiry"
-                               class="enterprise-input">
+                               class="enterprise-input"
+                               placeholder="yyyy/mm/dd">
                         @if($vehicle->insurance_expiry && \Carbon\Carbon::parse($vehicle->insurance_expiry)->isPast())
                             <p class="mt-1 text-sm text-red-600">⚠ Insurance has expired</p>
                         @elseif($vehicle->insurance_expiry && \Carbon\Carbon::parse($vehicle->insurance_expiry)->diffInDays() <= 30)
@@ -284,6 +289,73 @@
                               rows="3" 
                               class="enterprise-input" 
                               placeholder="Any additional notes or special instructions..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Default Materials Section -->
+        <div class="enterprise-card rounded-xl">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Default Service Materials</h3>
+                <p class="mt-1 text-sm text-gray-600">Manage materials that are commonly used for servicing this vehicle</p>
+            </div>
+            <div class="px-6 py-6">
+                <div x-show="defaultMaterials.length === 0" class="text-center py-8">
+                    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                    <h3 class="mt-2 text-sm font-medium text-gray-900">No materials added</h3>
+                    <p class="mt-1 text-sm text-gray-500">Get started by adding default materials for this vehicle.</p>
+                </div>
+
+                <div x-show="defaultMaterials.length > 0" class="space-y-4">
+                    <template x-for="(material, index) in defaultMaterials" :key="index">
+                        <div class="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg">
+                            <div class="flex-1">
+                                <label :for="'product_' + index" class="block text-sm font-medium text-gray-700 mb-1">Product</label>
+                                <select :id="'product_' + index"
+                                        x-model="material.product_id"
+                                        class="enterprise-input"
+                                        required>
+                                    <option value="">Select Product</option>
+                                    @foreach(\App\Models\Product::where('status', 'active')->orderBy('name')->get() as $product)
+                                        <option value="{{ $product->id }}">{{ $product->name }} ({{ $product->sku }})</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="w-32">
+                                <label :for="'quantity_' + index" class="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
+                                <input type="number"
+                                       :id="'quantity_' + index"
+                                       x-model="material.quantity"
+                                       class="enterprise-input"
+                                       min="0.01"
+                                       step="0.01"
+                                       placeholder="1.00"
+                                       required>
+                            </div>
+                            <div class="flex items-end">
+                                <button type="button"
+                                        @click="removeMaterial(index)"
+                                        class="inline-flex items-center px-3 py-2 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
+                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <div class="mt-6">
+                    <button type="button"
+                            @click="addMaterial"
+                            class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        <svg class="-ml-1 mr-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                        </svg>
+                        Add Material
+                    </button>
                 </div>
             </div>
         </div>
@@ -395,6 +467,38 @@ function vehicleEditForm() {
             insurance_expiry: '{{ $vehicle->insurance_expiry ? \Carbon\Carbon::parse($vehicle->insurance_expiry)->format('Y-m-d') : '' }}',
             notes: '{{ addslashes($vehicle->notes ?? '') }}'
         },
+        defaultMaterials: @json($vehicle->activeDefaultMaterials->map(function($material) {
+            return [
+                'product_id' => $material->product_id,
+                'quantity' => $material->default_quantity
+            ];
+        })),
+
+        addMaterial() {
+            this.defaultMaterials.push({
+                product_id: '',
+                quantity: 1
+            });
+        },
+
+        formatLicensePlate(event) {
+            let value = event.target.value.toUpperCase();
+            // Remove all non-alphanumeric characters
+            value = value.replace(/[^A-Z0-9]/g, '');
+            
+            // Format as XXX-XXXX
+            if (value.length > 3) {
+                value = value.slice(0, 3) + '-' + value.slice(3, 7);
+            }
+            
+            // Update the model and input value
+            this.form.registration_number = value;
+            event.target.value = value;
+        },
+
+        removeMaterial(index) {
+            this.defaultMaterials.splice(index, 1);
+        },
 
         async submitForm() {
             this.loading = true;
@@ -405,7 +509,8 @@ function vehicleEditForm() {
                     ...this.form,
                     year: parseInt(this.form.year) || null,
                     engine_capacity: this.form.engine_capacity ? parseInt(this.form.engine_capacity) : null,
-                    current_mileage: this.form.current_mileage ? parseInt(this.form.current_mileage) : null
+                    current_mileage: this.form.current_mileage ? parseInt(this.form.current_mileage) : null,
+                    default_materials: this.defaultMaterials
                 };
                 
                 console.log('Sending form data:', formData);

@@ -7,6 +7,10 @@ use App\Models\Customer;
 use App\Models\Vehicle;
 use App\Models\Employee;
 use App\Models\Invoice;
+use App\Models\JobCardMaterial;
+use App\Models\ServiceType;
+use App\Models\Product;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Illuminate\Http\JsonResponse;
@@ -65,8 +69,12 @@ class JobCardController extends Controller
         $validated = $request->validate([
             'customer_id' => 'required|exists:customers,id',
             'vehicle_id' => 'required|exists:vehicles,id',
-            'services' => 'nullable|array|min:1',
+            'services' => 'required|array|min:1',
             'services.*' => 'exists:service_types,id',
+            'materials' => 'nullable|array',
+            'materials.*.product_id' => 'required|exists:products,id',
+            'materials.*.quantity' => 'required|numeric|min:0.01',
+            'materials.*.unit_cost' => 'required|numeric|min:0',
             'priority' => 'required|in:normal,high,urgent',
             'assigned_to' => 'nullable|exists:employees,id',
             'description' => 'required|string',
@@ -112,7 +120,8 @@ class JobCardController extends Controller
                     (isset($validated['customer_complaint']) && $validated['customer_complaint'] ? "\n\nCustomer Complaint: " . $validated['customer_complaint'] : ''),
                 'subtotal' => $validated['total_amount'] ?? 0,
                 'total_amount' => $validated['total_amount'] ?? 0,
-                'cashier_id' => Auth::id() ?? $user->id ?? 1, // Use authenticated user or test user or default
+                'status' => 'created',
+                'cashier_id' => Auth::id() ?? 1, // Use authenticated user or default to 1
             ];
             
             $jobCard = JobCard::create($jobCardData);
@@ -143,6 +152,24 @@ class JobCardController extends Controller
                 Log::error('Services condition not met', ['services' => $validated['services'] ?? null]);
             }
 
+            // Create job card materials
+            if (isset($validated['materials']) && is_array($validated['materials'])) {
+                foreach ($validated['materials'] as $material) {
+                    $product = \App\Models\Product::find($material['product_id']);
+                    if ($product) {
+                        \App\Models\JobCardMaterial::create([
+                            'job_card_id' => $jobCard->id,
+                            'product_id' => $material['product_id'],
+                            'quantity_used' => $material['quantity'],
+                            'unit_cost' => $material['unit_cost'],
+                            'total_cost' => $material['quantity'] * $material['unit_cost'],
+                            'issued_at' => now(),
+                            'issued_by' => Auth::id() ?? 1,
+                        ]);
+                    }
+                }
+            }
+
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => true,
@@ -151,7 +178,7 @@ class JobCardController extends Controller
                 ]);
             }
 
-            return response()->json(['success' => true, 'job_card' => $jobCard]);
+            return redirect()->route('job-cards.index')->with('success', 'Job card created successfully.');
                            
         } catch (\Exception $e) {
             Log::error('Job card creation failed: ' . $e->getMessage(), [
@@ -194,7 +221,26 @@ class JobCardController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        $jobCard = JobCard::with(['customer', 'vehicle', 'items.serviceType', 'materials.product', 'cashier', 'supervisor'])
+                          ->findOrFail($id);
+        
+        // Get all required data for the edit form
+        $customers = Customer::orderBy('name')->get();
+        $vehicles = Vehicle::orderBy('license_plate')->get();
+        $serviceTypes = ServiceType::where('status', 'active')->orderBy('name')->get();
+        $products = Product::where('status', 'active')->orderBy('name')->get();
+        $users = User::where('status', 'active')->orderBy('name')->get();
+        $technicians = Employee::where('status', 'active')->orderBy('first_name')->get();
+        
+        return view('job-cards.edit', compact(
+            'jobCard',
+            'customers', 
+            'vehicles', 
+            'serviceTypes', 
+            'products', 
+            'users',
+            'technicians'
+        ));
     }
 
     /**
@@ -202,7 +248,79 @@ class JobCardController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $jobCard = JobCard::findOrFail($id);
+        
+        // Validate the request
+        $validatedData = $request->validate([
+            'customer_id' => 'required|exists:customers,id',
+            'vehicle_id' => 'required|exists:vehicles,id',
+            'cashier_id' => 'required|exists:users,id',
+            'supervisor_id' => 'nullable|exists:users,id',
+            'current_mileage' => 'nullable|integer|min:0',
+            'customer_complaints' => 'nullable|string',
+            'inspection_notes' => 'nullable|string',
+            'items' => 'nullable|array',
+            'items.*.service_type_id' => 'required_with:items|exists:service_types,id',
+            'items.*.description' => 'required_with:items|string',
+            'items.*.quantity' => 'required_with:items|numeric|min:1',
+            'items.*.unit_price' => 'required_with:items|numeric|min:0',
+            'materials' => 'nullable|array',
+            'materials.*.product_id' => 'required_with:materials|exists:products,id',
+            'materials.*.quantity' => 'required_with:materials|numeric|min:1',
+            'materials.*.unit_cost' => 'required_with:materials|numeric|min:0',
+        ]);
+
+        try {
+            // Update job card
+            $jobCard->update([
+                'customer_id' => $validatedData['customer_id'],
+                'vehicle_id' => $validatedData['vehicle_id'],
+                'cashier_id' => $validatedData['cashier_id'],
+                'supervisor_id' => $validatedData['supervisor_id'] ?? null,
+                'current_mileage' => $validatedData['current_mileage'],
+                'customer_complaints' => $validatedData['customer_complaints'],
+                'inspection_notes' => $validatedData['inspection_notes'],
+            ]);
+
+            // Update items
+            if (isset($validatedData['items'])) {
+                $jobCard->items()->delete();
+                foreach ($validatedData['items'] as $item) {
+                    $jobCard->items()->create([
+                        'service_type_id' => $item['service_type_id'],
+                        'description' => $item['description'],
+                        'quantity' => $item['quantity'],
+                        'unit_price' => $item['unit_price'],
+                        'total_price' => $item['quantity'] * $item['unit_price'],
+                    ]);
+                }
+            }
+
+            // Update materials
+            if (isset($validatedData['materials'])) {
+                $jobCard->materials()->delete();
+                foreach ($validatedData['materials'] as $material) {
+                    $jobCard->materials()->create([
+                        'product_id' => $material['product_id'],
+                        'quantity' => $material['quantity'],
+                        'unit_cost' => $material['unit_cost'],
+                        'total_cost' => $material['quantity'] * $material['unit_cost'],
+                    ]);
+                }
+            }
+
+            // Recalculate totals
+            $jobCard->calculateTotals();
+            $jobCard->saveQuietly();
+
+            return redirect()->route('job-cards.show', $jobCard)
+                           ->with('success', 'Job card updated successfully.');
+
+        } catch (\Exception $e) {
+            return redirect()->back()
+                           ->withInput()
+                           ->with('error', 'Failed to update job card: ' . $e->getMessage());
+        }
     }
 
     /**
@@ -250,34 +368,16 @@ class JobCardController extends Controller
     public function complete(JobCard $jobCard): RedirectResponse
     {
         if (in_array($jobCard->status, ['approved', 'in_progress'])) {
-            DB::beginTransaction();
             try {
                 $jobCard->update([
                     'status' => 'completed',
                     'completed_at' => now()
                 ]);
+                // Invoice will be automatically created by JobCardObserver
 
-                // Automatically create an invoice for the completed job card
-                $invoice = Invoice::create([
-                    'invoice_number' => Invoice::generateInvoiceNumber(),
-                    'customer_id' => $jobCard->customer_id,
-                    'job_card_id' => $jobCard->id,
-                    'invoice_date' => now(),
-                    'due_date' => now()->addDays(30),
-                    'subtotal' => $jobCard->total_amount,
-                    'tax_amount' => $jobCard->tax_amount ?? 0,
-                    'discount_amount' => $jobCard->discount_amount ?? 0,
-                    'total_amount' => $jobCard->total_amount,
-                    'balance' => $jobCard->total_amount,
-                    'notes' => 'Auto-generated invoice for completed job card ' . ($jobCard->job_number ?? '#' . $jobCard->id),
-                ]);
-
-                DB::commit();
-
-                return redirect()->route('job-cards.index')
-                               ->with('success', 'Job card completed and invoice generated successfully.');
+                return redirect()->route('job-cards.show', $jobCard)
+                               ->with('success', 'Job card completed successfully. Invoice has been generated automatically.');
             } catch (\Exception $e) {
-                DB::rollBack();
                 return redirect()->route('job-cards.index')
                                ->with('error', 'Failed to complete job card: ' . $e->getMessage());
             }

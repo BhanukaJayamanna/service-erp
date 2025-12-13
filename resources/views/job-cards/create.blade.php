@@ -653,38 +653,72 @@ function jobCardForm() {
             
             if (this.form.customer_id) {
                 this.loadingVehicles = true;
-                // Fetch customer vehicles
+                // Reset vehicles array
+                this.customerVehicles = [];
+                
+                // Fetch customer vehicles from API route
                 const url = `/api/customers/${this.form.customer_id}/vehicles`;
                 console.log('Fetching from URL:', url);
+                
+                // Get CSRF token
+                const csrfToken = document.querySelector('meta[name="csrf-token"]');
+                console.log('CSRF token element found:', !!csrfToken);
+                console.log('CSRF token value:', csrfToken ? csrfToken.getAttribute('content') : 'Not found');
                 
                 fetch(url, {
                     method: 'GET',
                     headers: {
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                        'X-CSRF-TOKEN': csrfToken ? csrfToken.getAttribute('content') : '',
                         'Accept': 'application/json',
-                        'Content-Type': 'application/json'
-                    }
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    credentials: 'same-origin'  // Include cookies for authentication
                 })
                     .then(response => {
                         console.log('API response status:', response.status);
-                        console.log('API response headers:', response.headers);
+                        console.log('API response status text:', response.statusText);
+                        console.log('API response headers content-type:', response.headers.get('content-type'));
+                        
                         if (!response.ok) {
-                            throw new Error(`HTTP error! status: ${response.status}`);
+                            return response.text().then(text => {
+                                console.error('Response body:', text);
+                                throw new Error(`HTTP error! status: ${response.status} - ${response.statusText}`);
+                            });
                         }
                         return response.json();
                     })
                     .then(data => {
                         console.log('Raw API response:', data);
-                        this.customerVehicles = data.vehicles || [];
+                        console.log('Response type:', typeof data);
+                        console.log('Has vehicles property:', data.hasOwnProperty('vehicles'));
+                        
+                        // Ensure we have an array
+                        if (data && data.vehicles) {
+                            this.customerVehicles = Array.isArray(data.vehicles) ? data.vehicles : [];
+                        } else {
+                            console.warn('No vehicles property in response');
+                            this.customerVehicles = [];
+                        }
+                        
                         this.form.vehicle_id = '';
                         console.log('Customer vehicles loaded:', this.customerVehicles.length);
                         console.log('Vehicles array:', this.customerVehicles);
+                        
+                        if (this.customerVehicles.length === 0) {
+                            console.log('No vehicles found for customer');
+                        }
                     })
                     .catch(error => {
                         console.error('Error fetching vehicles:', error);
                         console.error('Error details:', error.message);
                         this.customerVehicles = [];
-                        alert('Error loading vehicles: ' + error.message);
+                        
+                        // Show user-friendly error
+                        const errorMessage = error.message.includes('401') ? 
+                            'Authentication required. Please refresh the page and try again.' :
+                            'Error loading vehicles: ' + error.message;
+                        alert(errorMessage);
                     })
                     .finally(() => {
                         this.loadingVehicles = false;
@@ -703,11 +737,15 @@ function jobCardForm() {
         onVehicleChange() {
             console.log('Vehicle changed to:', this.form.vehicle_id);
             if (this.form.vehicle_id) {
+                // Clear previous materials when changing vehicle
+                this.selectedMaterials = [];
+                this.suggestedMaterials = [];
                 this.loadServiceHistory();
                 this.loadSuggestedMaterials();
             } else {
                 this.serviceHistory = [];
                 this.suggestedMaterials = [];
+                this.selectedMaterials = [];
             }
         },
 
@@ -737,6 +775,65 @@ function jobCardForm() {
 
         loadSuggestedMaterials() {
             this.loadingMaterials = true;
+            
+            // First, try to load default materials for the vehicle
+            fetch(`/api/vehicles/${this.form.vehicle_id}/default-materials`, {
+                method: 'GET',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                credentials: 'same-origin'
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        console.warn('Default materials API returned:', response.status);
+                        // Don't throw error, just fall back
+                        return { materials: [] };
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.materials && data.materials.length > 0) {
+                        // Automatically add default materials to selected materials
+                        data.materials.forEach(material => {
+                            this.addToMaterialList({
+                                id: material.id,
+                                name: material.name,
+                                category: 'Default Material',
+                                cost_price: material.unit_price,
+                                selling_price: material.unit_price
+                            }, material.default_quantity);
+                        });
+                        
+                        // Also show them in suggestions for reference
+                        this.suggestedMaterials = data.materials.map(material => ({
+                            id: material.id,
+                            name: material.name,
+                            sku: material.sku,
+                            suggested_quantity: material.default_quantity,
+                            unit_price: material.unit_price,
+                            stock_quantity: material.stock_quantity
+                        }));
+                        console.log('Default materials loaded and added to job card:', this.suggestedMaterials.length);
+                    } else {
+                        // Fall back to existing suggestion logic
+                        this.loadFallbackMaterials();
+                    }
+                })
+                .catch(error => {
+                    console.warn('Error loading default materials, falling back:', error);
+                    // Don't show alert, just fall back silently
+                    this.loadFallbackMaterials();
+                })
+                .finally(() => {
+                    this.loadingMaterials = false;
+                });
+        },
+
+        loadFallbackMaterials() {
             // Get vehicle details for material suggestions
             const vehicle = this.customerVehicles.find(v => v.id == this.form.vehicle_id);
             const params = new URLSearchParams({
@@ -758,14 +855,11 @@ function jobCardForm() {
                 .then(response => response.json())
                 .then(data => {
                     this.suggestedMaterials = data.materials || [];
-                    console.log('Material suggestions loaded:', this.suggestedMaterials.length);
+                    console.log('Fallback material suggestions loaded:', this.suggestedMaterials.length);
                 })
                 .catch(error => {
-                    console.error('Error loading material suggestions:', error);
+                    console.error('Error loading fallback material suggestions:', error);
                     this.suggestedMaterials = [];
-                })
-                .finally(() => {
-                    this.loadingMaterials = false;
                 });
         },
 
@@ -781,23 +875,23 @@ function jobCardForm() {
             // For now, just log - could implement modal later
         },
 
-        addToMaterialList(material) {
+        addToMaterialList(material, quantity = 1) {
             if (!this.selectedMaterials.find(m => m.id === material.id)) {
                 this.selectedMaterials.push({
                     id: material.id,
                     name: material.name,
                     category: material.category,
                     unit_cost: material.cost_price || material.selling_price,
-                    quantity: 1
+                    quantity: quantity
                 });
-                console.log('Material added:', material.name);
+                console.log('Material added:', material.name, 'Quantity:', quantity);
                 // Update material cost
                 this.updateMaterialCost();
             } else {
                 console.log('Material already in list:', material.name);
-                // If already exists, just increment quantity
+                // If already exists, add the quantity
                 const existingMaterial = this.selectedMaterials.find(m => m.id === material.id);
-                existingMaterial.quantity = parseInt(existingMaterial.quantity) + 1;
+                existingMaterial.quantity = parseInt(existingMaterial.quantity) + parseInt(quantity);
                 this.updateMaterialCost();
             }
         },
@@ -927,6 +1021,13 @@ function jobCardForm() {
             this.selectedServices.forEach(serviceId => {
                 formData.append('services[]', serviceId);
             });
+
+            // Add selected materials
+            this.selectedMaterials.forEach((material, index) => {
+                formData.append(`materials[${index}][product_id]`, material.id);
+                formData.append(`materials[${index}][quantity]`, material.quantity);
+                formData.append(`materials[${index}][unit_cost]`, material.unit_cost);
+            });
             
             try {
                 const response = await fetch('{{ route("job-cards.store") }}', {
@@ -937,9 +1038,24 @@ function jobCardForm() {
                 if (response.ok) {
                     window.location.href = '{{ route("job-cards.index") }}';
                 } else {
-                    const text = await response.text();
-                    console.error('Server response:', text);
-                    alert('Failed to create job card. Please check all required fields.');
+                    // Handle validation errors
+                    if (response.status === 422) {
+                        const errorData = await response.json();
+                        console.error('Validation errors:', errorData);
+                        let errorMessage = 'Please fix the following errors:\n';
+                        if (errorData.errors) {
+                            Object.keys(errorData.errors).forEach(field => {
+                                errorData.errors[field].forEach(error => {
+                                    errorMessage += `• ${field}: ${error}\n`;
+                                });
+                            });
+                        }
+                        alert(errorMessage);
+                    } else {
+                        const text = await response.text();
+                        console.error('Server response:', text);
+                        alert('Failed to create job card. Please check all required fields.');
+                    }
                 }
             } catch (error) {
                 console.error('Error:', error);

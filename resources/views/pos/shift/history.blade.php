@@ -59,7 +59,7 @@
                             <tr class="hover:bg-gray-50">
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="text-sm text-gray-900">
-                                        {{ $shift->started_at->format('M d, Y') }}
+                                        {{ $shift->started_at->format('Y/m/d') }}
                                     </div>
                                     <div class="text-sm text-gray-500">
                                         {{ $shift->started_at->format('H:i') }} - {{ $shift->ended_at ? $shift->ended_at->format('H:i') : 'Ongoing' }}

@@ -33,12 +33,12 @@
             <div>
                 <label for="start_date" class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
                 <input type="date" class="input-field" id="start_date" name="start_date"
-                       value="{{ $startDate->toDateString() }}" required>
+                       value="{{ $startDate->toDateString() }}" placeholder="yyyy/mm/dd" required>
             </div>
             <div>
                 <label for="end_date" class="block text-sm font-medium text-gray-700 mb-1">End Date</label>
                 <input type="date" class="input-field" id="end_date" name="end_date"
-                       value="{{ $endDate->toDateString() }}" required>
+                       value="{{ $endDate->toDateString() }}" placeholder="yyyy/mm/dd" required>
             </div>
             <div>
                 <label for="product_id" class="block text-sm font-medium text-gray-700 mb-1">Product</label>

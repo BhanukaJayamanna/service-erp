@@ -26,6 +26,167 @@
     </div>
 @endsection
 
+@push('scripts')
+<script>
+    function printInvoiceQuick(invoiceId) {
+        console.log('printInvoiceQuick called for invoice:', invoiceId);
+        
+        // Show loading indicator
+        const originalText = event.target.innerHTML;
+        event.target.innerHTML = '<svg class="animate-spin h-4 w-4 mr-2 inline" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Printing...';
+        event.target.disabled = true;
+        
+        const printUrl = `/invoices/${invoiceId}/pdf`;
+        console.log('Opening print URL:', printUrl);
+        
+        // Create iframe for printing to avoid popup blockers
+        const iframe = document.createElement('iframe');
+        iframe.style.position = 'fixed';
+        iframe.style.top = '-1000px';
+        iframe.style.left = '-1000px';
+        iframe.style.width = '1px';
+        iframe.style.height = '1px';
+        iframe.style.border = 'none';
+        
+        document.body.appendChild(iframe);
+        
+        iframe.onload = function() {
+            console.log('PDF loaded, attempting to print...');
+            setTimeout(function() {
+                try {
+                    iframe.contentWindow.focus();
+                    iframe.contentWindow.print();
+                    
+                    // Restore button state
+                    event.target.innerHTML = originalText;
+                    event.target.disabled = false;
+                    
+                    // Remove iframe after delay
+                    setTimeout(() => {
+                        if (iframe.parentNode) {
+                            iframe.parentNode.removeChild(iframe);
+                        }
+                    }, 2000);
+                } catch (error) {
+                    console.error('Error printing from iframe:', error);
+                    // Fallback to opening in new window
+                    const printWindow = window.open(printUrl, '_blank');
+                    if (printWindow) {
+                        printWindow.focus();
+                    } else {
+                        alert('Please allow popups to print, or use the PDF download button');
+                    }
+                    
+                    // Restore button state
+                    event.target.innerHTML = originalText;
+                    event.target.disabled = false;
+                    
+                    // Remove iframe
+                    if (iframe.parentNode) {
+                        iframe.parentNode.removeChild(iframe);
+                    }
+                }
+            }, 1000);
+        };
+        
+        iframe.onerror = function() {
+            console.error('Error loading PDF in iframe');
+            // Fallback to opening in new window
+            const printWindow = window.open(printUrl, '_blank');
+            if (printWindow) {
+                printWindow.focus();
+            } else {
+                alert('Unable to print. Please use the PDF download button instead.');
+            }
+            
+            // Restore button state
+            event.target.innerHTML = originalText;
+            event.target.disabled = false;
+            
+            // Remove iframe
+            if (iframe.parentNode) {
+                iframe.parentNode.removeChild(iframe);
+            }
+        };
+        
+        iframe.src = printUrl;
+    }
+    
+    function previewInvoice(invoiceId) {
+        console.log('previewInvoice called for invoice:', invoiceId);
+        
+        const previewUrl = `/invoices/${invoiceId}/view-pdf`;
+        console.log('Opening preview URL:', previewUrl);
+        
+        // Try to open in new tab first
+        const previewWindow = window.open(previewUrl, '_blank', 'width=800,height=600,scrollbars=yes,resizable=yes');
+        
+        if (!previewWindow) {
+            console.error('Failed to open preview window - popup blocked');
+            
+            // Fallback: create modal with iframe
+            createPreviewModal(invoiceId, previewUrl);
+        } else {
+            previewWindow.focus();
+        }
+    }
+    
+    function createPreviewModal(invoiceId, previewUrl) {
+        // Remove existing modal if any
+        const existingModal = document.getElementById('invoicePreviewModal');
+        if (existingModal) {
+            existingModal.remove();
+        }
+        
+        // Create modal
+        const modal = document.createElement('div');
+        modal.id = 'invoicePreviewModal';
+        modal.className = 'fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50';
+        
+        modal.innerHTML = `
+            <div class="relative top-10 mx-auto p-5 border w-11/12 max-w-6xl shadow-lg rounded-md bg-white">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-gray-900">Invoice Preview</h3>
+                    <button onclick="closePreviewModal()" class="text-gray-400 hover:text-gray-600">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="bg-gray-100 rounded-lg" style="height: 80vh;">
+                    <iframe src="${previewUrl}" width="100%" height="100%" style="border: none; border-radius: 0.5rem;">
+                        <p>Your browser does not support viewing PDFs. Please <a href="/invoices/${invoiceId}/pdf" target="_blank">download the PDF</a> to view it.</p>
+                    </iframe>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(modal);
+        
+        // Close modal when clicking outside
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                closePreviewModal();
+            }
+        });
+    }
+    
+    function closePreviewModal() {
+        const modal = document.getElementById('invoicePreviewModal');
+        if (modal) {
+            modal.remove();
+        }
+    }
+    
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closePreviewModal();
+        }
+    });
+</script>
+@endpush
+
 @section('content')
 <div class="max-w-7xl mx-auto space-y-8">
     <!-- Status Dashboard -->
@@ -218,7 +379,17 @@
                                            target="_blank"
                                            class="action-link action-link-purple">
                                             PDF
-                                        </a>                                        @if(Auth::user()->isAdmin())
+                                        </a>
+
+                                        <button onclick="printInvoiceQuick({{ $invoice->id }})"
+                                                class="action-link action-link-blue">
+                                            Print
+                                        </button>
+
+                                        <button onclick="previewInvoice({{ $invoice->id }})"
+                                                class="action-link action-link-indigo">
+                                            Preview
+                                        </button>                                        @if(Auth::user()->isAdmin())
                                             <form method="POST" action="{{ route('invoices.destroy', $invoice) }}" class="inline" onsubmit="return confirm('Are you sure you want to delete this invoice? This action cannot be undone.')">
                                                 @csrf
                                                 @method('DELETE')

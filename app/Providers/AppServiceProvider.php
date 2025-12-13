@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Blade;
 use App\Helpers\CurrencyHelper;
+use App\Models\JobCard;
+use App\Observers\JobCardObserver;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,6 +24,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Register model observers
+        JobCard::observe(JobCardObserver::class);
+        
         // Register middleware aliases
         $router = $this->app['router'];
         $router->aliasMiddleware('role', \Spatie\Permission\Middleware\RoleMiddleware::class);

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\ProductCategory;
 use App\Models\Supplier;
 use App\Models\StockMovement;
 use Illuminate\Http\Request;
@@ -57,7 +58,8 @@ class ProductController extends Controller
     public function create(): View
     {
         $suppliers = Supplier::where('status', 'active')->orderBy('name')->get(['id', 'name']);
-        return view('products.create', compact('suppliers'));
+        $categories = ProductCategory::active()->ordered()->get(['id', 'name', 'code']);
+        return view('products.create', compact('suppliers', 'categories'));
     }
 
     /**
@@ -71,6 +73,7 @@ class ProductController extends Controller
             'barcode' => 'nullable|string|unique:products|max:50',
             'description' => 'nullable|string',
             'category' => 'required|string',
+            'category_id' => 'nullable|exists:product_categories,id',
             'unit' => 'required|string|max:20',
             'cost_price' => 'required|numeric|min:0',
             'selling_price' => 'required|numeric|min:0|gte:cost_price',
@@ -122,7 +125,8 @@ class ProductController extends Controller
     {
         $product->load(['jobCardMaterials', 'purchaseOrderItems']);
         $suppliers = Supplier::where('status', 'active')->orderBy('name')->get(['id', 'name']);
-        return view('products.edit', compact('product', 'suppliers'));
+        $categories = ProductCategory::active()->ordered()->get(['id', 'name', 'code']);
+        return view('products.edit', compact('product', 'suppliers', 'categories'));
     }
 
     /**
@@ -136,6 +140,7 @@ class ProductController extends Controller
             'barcode' => 'nullable|string|max:50|unique:products,barcode,' . $product->id,
             'description' => 'nullable|string',
             'category' => 'required|string',
+            'category_id' => 'nullable|exists:product_categories,id',
             'unit' => 'required|string|max:20',
             'cost_price' => 'required|numeric|min:0',
             'selling_price' => 'required|numeric|min:0|gte:cost_price',

@@ -130,7 +130,7 @@
                             </td>
                             <td>
                                 @if($data['last_visit'])
-                                    {{ \Carbon\Carbon::parse($data['last_visit'])->format('M d, Y') }}
+                                    {{ \Carbon\Carbon::parse($data['last_visit'])->format('Y/m/d') }}
                                     <br>
                                     <small class="text-muted">{{ \Carbon\Carbon::parse($data['last_visit'])->diffForHumans() }}</small>
                                 @else

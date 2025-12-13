@@ -3,8 +3,10 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\CustomerGroupController;
 use App\Http\Controllers\VehicleController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductCategoryController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\InvoiceController;
@@ -80,25 +82,23 @@ Route::middleware('auth')->group(function () {
 
     // Customer Management
     Route::resource('customers', CustomerController::class);
-    Route::post('customers/{customer}/vehicles', [CustomerController::class, 'addVehicle'])->name('customers.add-vehicle');
-    Route::post('customers/birthday-messages', [CustomerController::class, 'sendBirthdayMessages'])->name('customers.birthday-messages');
-    Route::get('customers-service-due', [CustomerController::class, 'serviceDue'])->name('customers.service-due');
-    Route::post('customers/service-reminders', [CustomerController::class, 'sendServiceReminders'])->name('customers.service-reminders');
-    Route::post('customers/birthday-messages', [CustomerController::class, 'sendBirthdayMessages'])->name('customers.birthday-messages');
+    Route::get('customers/import', [CustomerController::class, 'import'])->name('customers.import');
+    Route::post('customers/import', [CustomerController::class, 'processImport'])->name('customers.process-import');
+    Route::get('customers/export', [CustomerController::class, 'export'])->name('customers.export');
+    Route::resource('customer-groups', CustomerGroupController::class);
 
-    // AJAX route for customer vehicles
-    Route::get('api/customers/{customer}/vehicles', [CustomerController::class, 'getVehicles'])->name('api.customers.vehicles');
-
-    // API routes for AJAX calls
-    Route::prefix('api')->name('api.')->group(function () {
-        // Route::get('customers/{customer}/vehicles', [CustomerController::class, 'getVehicles'])->name('customers.vehicles');
-    });
+    // SMS Management  
+    Route::get('sms/compose', [CustomerController::class, 'composeSms'])->name('sms.compose');
+    Route::post('sms/send', [CustomerController::class, 'sendBulkSms'])->name('sms.send');
+    Route::get('sms/test', [CustomerController::class, 'testSms'])->name('sms.test');
 
     // Vehicle Management
     Route::resource('vehicles', VehicleController::class);
 
     // Inventory Management
     Route::resource('products', ProductController::class);
+    Route::resource('product-categories', ProductCategoryController::class);
+    Route::get('product-categories/migrate/existing', [ProductCategoryController::class, 'migrateCategories'])->name('product-categories.migrate');
     Route::resource('suppliers', SupplierController::class);
     Route::resource('purchase-orders', PurchaseOrderController::class);
     Route::post('purchase-orders/{purchaseOrder}/receive', [PurchaseOrderController::class, 'receive'])->name('purchase-orders.receive');
@@ -111,6 +111,7 @@ Route::middleware('auth')->group(function () {
     Route::get('invoices/{invoice}/record-payment', [InvoiceController::class, 'showRecordPaymentForm'])->name('invoices.record-payment-form');
     Route::post('invoices/{invoice}/record-payment', [InvoiceController::class, 'recordPayment'])->name('invoices.record-payment');
     Route::get('invoices/{invoice}/pdf', [InvoiceController::class, 'downloadPdf'])->name('invoices.pdf');
+    Route::get('invoices/{invoice}/view-pdf', [InvoiceController::class, 'viewPdf'])->name('invoices.view-pdf');
     Route::post('invoices/{invoice}/mark-sent', [InvoiceController::class, 'markAsSent'])->name('invoices.mark-sent');
     Route::get('invoices/job-card/{jobCard}', [InvoiceController::class, 'getJobCardDetails'])->name('invoices.job-card-details');
     Route::get('inventory/reports', [ProductController::class, 'reports'])->name('inventory.reports');
@@ -162,11 +163,6 @@ Route::middleware('auth')->group(function () {
 
     // Admin Data Management (Admin only)
     Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function () {
-        // Vehicle-Material Compatibility Management
-        Route::resource('vehicle-material-compatibility', \App\Http\Controllers\Admin\VehicleMaterialCompatibilityController::class);
-        Route::get('vehicle-models/{make}', [\App\Http\Controllers\Admin\VehicleMaterialCompatibilityController::class, 'getVehicleModels'])->name('vehicle-models');
-        Route::get('compatible-materials/{vehicle}', [\App\Http\Controllers\Admin\VehicleMaterialCompatibilityController::class, 'getCompatibleMaterials'])->name('compatible-materials');
-
         Route::prefix('data-management')->name('data-management.')->group(function () {
             Route::get('/', [\App\Http\Controllers\Admin\DataManagementController::class, 'index'])->name('index');
             Route::post('delete-customers', [\App\Http\Controllers\Admin\DataManagementController::class, 'deleteCustomers'])->name('delete-customers');
@@ -189,9 +185,8 @@ Route::middleware('auth')->group(function () {
         Route::get('roles-module-permissions', [\App\Http\Controllers\Admin\RoleManagementController::class, 'getModulePermissions'])->name('roles.module-permissions');
     });
 
-
     // API endpoints for AJAX calls
-    Route::prefix('api')->name('api.')->group(function () {
+    Route::prefix('api')->name('api.')->middleware('auth')->group(function () {
         Route::get('customers/search', [CustomerController::class, 'index'])->name('customers.search');
         Route::get('customers/{customer}/vehicles', [CustomerController::class, 'getVehicles'])->name('customers.vehicles');
         Route::get('products/search', [ProductController::class, 'search'])->name('products.search');
@@ -319,23 +314,6 @@ Route::middleware('auth')->group(function () {
         ]);
     });
     
-    // Debug route to test customer vehicles
-    Route::get('/debug/customer/{customer}/vehicles', function($customerId) {
-        $customer = \App\Models\Customer::find($customerId);
-        if (!$customer) {
-            return response()->json(['error' => 'Customer not found'], 404);
-        }
-        
-        $vehicles = $customer->vehicles()
-            ->select('vehicles.id', 'vehicles.make', 'vehicles.model', 'vehicles.license_plate')
-            ->get();
-            
-        return response()->json([
-            'customer' => $customer->name,
-            'vehicle_count' => $vehicles->count(),
-            'vehicles' => $vehicles
-        ]);
-    });
 });
 
 require __DIR__.'/auth.php';

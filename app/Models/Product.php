@@ -18,6 +18,7 @@ class Product extends Model
         'qr_code',
         'description',
         'category',
+        'category_id',
         'unit',
         'cost_price',
         'selling_price',
@@ -48,6 +49,14 @@ class Product extends Model
     }
 
     /**
+     * Get the category for this product.
+     */
+    public function productCategory(): BelongsTo
+    {
+        return $this->belongsTo(ProductCategory::class, 'category_id');
+    }
+
+    /**
      * Get the purchase order items for this product.
      */
     public function purchaseOrderItems(): HasMany
@@ -69,38 +78,6 @@ class Product extends Model
     public function jobCardMaterials(): HasMany
     {
         return $this->hasMany(JobCardMaterial::class);
-    }
-
-    /**
-     * Get the vehicle compatibility rules for this product.
-     */
-    public function vehicleCompatibilities(): HasMany
-    {
-        return $this->hasMany(VehicleMaterialCompatibility::class);
-    }
-
-    /**
-     * Get active vehicle compatibility rules for this product.
-     */
-    public function activeVehicleCompatibilities(): HasMany
-    {
-        return $this->vehicleCompatibilities()->where('is_active', true);
-    }
-
-    /**
-     * Check if this product is compatible with a specific vehicle.
-     */
-    public function isCompatibleWith(Vehicle $vehicle): bool
-    {
-        return VehicleMaterialCompatibility::isProductCompatible($this, $vehicle);
-    }
-
-    /**
-     * Get recommended quantity for a specific vehicle.
-     */
-    public function getRecommendedQuantityFor(Vehicle $vehicle): ?array
-    {
-        return VehicleMaterialCompatibility::getRecommendedQuantity($this, $vehicle);
     }
 
     /**

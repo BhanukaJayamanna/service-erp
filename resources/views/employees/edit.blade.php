@@ -212,7 +212,7 @@
                         <input type="date" 
                                id="hire_date" 
                                name="hire_date" 
-                               value="{{ old('hire_date', $employee->hire_date?->format('Y-m-d')) }}"
+                               value="{{ old('hire_date', $employee->hire_date?->format('Y/m/d')) }}"
                                class="enterprise-input @error('hire_date') border-red-300 @enderror">
                         @error('hire_date')
                             <p class="mt-1 text-sm text-red-600">{{ $message }}</p>

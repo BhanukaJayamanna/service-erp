@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
+use App\Models\CustomerGroup;
 use App\Models\Vehicle;
 use App\Models\SmsLog;
+use App\Services\SmsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +18,7 @@ class CustomerController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Customer::with(['vehicles', 'jobCards']);
+        $query = Customer::with(['vehicles', 'jobCards', 'group']);
 
         // Search functionality
         if ($request->has('search') && $request->search) {
@@ -37,13 +39,27 @@ class CustomerController extends Controller
         $customers = $query->orderBy('name')->paginate(20);
 
         // Ensure relationships are loaded
-        $customers->load(['vehicles', 'jobCards']);
+        $customers->load(['vehicles', 'jobCards', 'group']);
+
+        // Calculate real statistics
+        $stats = [
+            'total_customers' => Customer::count(),
+            'active_job_cards' => DB::table('job_cards')
+                ->whereIn('status', ['pending', 'approved', 'in_progress'])
+                ->count(),
+            'avg_customer_value' => DB::table('job_cards')
+                ->where('status', 'completed')
+                ->avg('total_amount') ?? 0,
+            'satisfaction_rating' => DB::table('job_cards')
+                ->whereNotNull('customer_rating')
+                ->avg('customer_rating') ?? 0
+        ];
 
         if ($request->expectsJson()) {
             return response()->json($customers);
         }
 
-        return view('customers.index', compact('customers'));
+        return view('customers.index', compact('customers', 'stats'));
     }
 
     /**
@@ -51,7 +67,8 @@ class CustomerController extends Controller
      */
     public function create()
     {
-        return view('customers.create');
+        $groups = CustomerGroup::active()->get();
+        return view('customers.create', compact('groups'));
     }
 
     /**
@@ -60,6 +77,7 @@ class CustomerController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
+            'customer_group_id' => 'nullable|exists:customer_groups,id',
             'name' => 'required|string|max:255',
             'email' => 'nullable|email|unique:customers,email',
             'phone' => 'required|string|unique:customers,phone',
@@ -91,6 +109,7 @@ class CustomerController extends Controller
             'vehicles', 
             'jobCards.vehicle', 
             'invoices',
+            'group',
             'smsLogs' => function($query) {
                 $query->orderBy('created_at', 'desc')->limit(10);
             }
@@ -110,7 +129,8 @@ class CustomerController extends Controller
      */
     public function edit(Customer $customer)
     {
-        return view('customers.edit', compact('customer'));
+        $groups = CustomerGroup::active()->get();
+        return view('customers.edit', compact('customer', 'groups'));
     }
 
     /**
@@ -119,6 +139,7 @@ class CustomerController extends Controller
     public function update(Request $request, Customer $customer)
     {
         $validated = $request->validate([
+            'customer_group_id' => 'nullable|exists:customer_groups,id',
             'name' => 'required|string|max:255',
             'email' => 'nullable|email|unique:customers,email,' . $customer->id,
             'phone' => 'required|string|unique:customers,phone,' . $customer->id,
@@ -290,12 +311,202 @@ class CustomerController extends Controller
             ->select('vehicles.id', 'vehicles.make', 'vehicles.model', 'vehicles.year', 'vehicles.license_plate', 'vehicles.vehicle_type', 'vehicles.color', 'vehicles.fuel_type')
             ->get()
             ->map(function ($vehicle) {
-                $vehicle->display_name = $vehicle->full_description;
-                return $vehicle;
+                return [
+                    'id' => $vehicle->id,
+                    'make' => $vehicle->make,
+                    'model' => $vehicle->model,
+                    'year' => $vehicle->year,
+                    'license_plate' => $vehicle->license_plate,
+                    'vehicle_type' => $vehicle->vehicle_type,
+                    'color' => $vehicle->color,
+                    'fuel_type' => $vehicle->fuel_type,
+                    'display_name' => "{$vehicle->year} {$vehicle->make} {$vehicle->model} ({$vehicle->license_plate})"
+                ];
             });
 
         return response()->json([
             'vehicles' => $vehicles
+        ]);
+    }
+
+    /**
+     * Show import form
+     */
+    public function import()
+    {
+        return view('customers.import');
+    }
+
+    /**
+     * Process CSV import
+     */
+    public function processImport(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|mimes:csv,txt|max:2048'
+        ]);
+
+        $file = $request->file('file');
+        $handle = fopen($file->getRealPath(), 'r');
+        
+        // Skip header row
+        fgetcsv($handle);
+        
+        $imported = 0;
+        $errors = [];
+        
+        while (($row = fgetcsv($handle)) !== FALSE) {
+            try {
+                Customer::create([
+                    'name' => $row[0] ?? '',
+                    'email' => $row[1] ?? null,
+                    'phone' => $row[2] ?? '',
+                    'address' => $row[3] ?? null,
+                    'date_of_birth' => !empty($row[4]) ? date('Y-m-d', strtotime($row[4])) : null,
+                ]);
+                $imported++;
+            } catch (\Exception $e) {
+                $errors[] = "Row " . ($imported + count($errors) + 2) . ": " . $e->getMessage();
+            }
+        }
+        
+        fclose($handle);
+        
+        if (count($errors) > 0) {
+            return back()->with('warning', "Imported {$imported} customers with " . count($errors) . " errors.")->with('errors', $errors);
+        }
+        
+        return redirect()->route('customers.index')->with('success', "Successfully imported {$imported} customers.");
+    }
+
+    /**
+     * Export customers to CSV
+     */
+    public function export(Request $request)
+    {
+        $query = Customer::query();
+        
+        // If specific customer IDs are provided
+        if ($request->has('ids')) {
+            $ids = explode(',', $request->ids);
+            $query->whereIn('id', $ids);
+        }
+        
+        $customers = $query->with('group')->get();
+        
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="customers-' . date('Y-m-d') . '.csv"',
+        ];
+        
+        $callback = function() use ($customers) {
+            $file = fopen('php://output', 'w');
+            
+            // Add CSV headers
+            fputcsv($file, ['Name', 'Email', 'Phone', 'Address', 'Date of Birth', 'Group', 'Status', 'Created Date']);
+            
+            foreach ($customers as $customer) {
+                fputcsv($file, [
+                    $customer->name,
+                    $customer->email,
+                    $customer->phone,
+                    $customer->address,
+                    $customer->date_of_birth?->format('Y/m/d'),
+                    $customer->group?->name,
+                    $customer->status,
+                    $customer->created_at->format('Y/m/d')
+                ]);
+            }
+            
+            fclose($file);
+        };
+        
+        return response()->stream($callback, 200, $headers);
+    }
+
+    /**
+     * Show SMS compose form
+     */
+    public function composeSms(Request $request)
+    {
+        $customerIds = $request->get('customers', '');
+        $selectedCustomers = [];
+        
+        if ($customerIds) {
+            $ids = explode(',', $customerIds);
+            $selectedCustomers = Customer::whereIn('id', $ids)->get();
+        }
+        
+        return view('customers.sms-compose', compact('selectedCustomers'));
+    }
+
+    /**
+     * Send bulk SMS
+     */
+    public function sendBulkSms(Request $request)
+    {
+        $request->validate([
+            'customer_ids' => 'required|array',
+            'message' => 'required|string|max:160'
+        ]);
+        
+        $smsService = app(SmsService::class);
+        
+        if (!$smsService->isConfigured()) {
+            return redirect()->back()->with('error', 'SMS service is not configured. Please contact administrator.');
+        }
+        
+        $customers = Customer::whereIn('id', $request->customer_ids)
+                            ->whereNotNull('phone')
+                            ->get();
+        
+        $sent = 0;
+        $failed = 0;
+        
+        foreach ($customers as $customer) {
+            if ($smsService->sendSms($customer->phone, $request->message, 'bulk')) {
+                $sent++;
+            } else {
+                $failed++;
+            }
+            
+            // Small delay to avoid rate limiting
+            usleep(500000); // 500ms delay
+        }
+        
+        $message = "SMS sent to {$sent} customers.";
+        if ($failed > 0) {
+            $message .= " {$failed} messages failed to send.";
+        }
+        
+        return redirect()->route('customers.index')->with('success', $message);
+    }
+
+    /**
+     * Test SMS functionality
+     */
+    public function testSms(Request $request)
+    {
+        $smsService = app(SmsService::class);
+        
+        if (!$smsService->isConfigured()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'SMS service is not configured. Please check Twilio credentials.'
+            ]);
+        }
+        
+        // Test with a default phone number or use query parameter
+        $testPhone = $request->get('phone', '+94771234567'); // Replace with your test number
+        $testMessage = $request->get('message', 'Test SMS from ' . config('app.name') . ' - ' . now()->format('Y/m/d H:i'));
+        
+        $success = $smsService->sendSms($testPhone, $testMessage, 'test');
+        
+        return response()->json([
+            'success' => $success,
+            'message' => $success ? 'Test SMS sent successfully!' : 'Failed to send test SMS. Check logs for details.',
+            'phone' => $testPhone,
+            'test_message' => $testMessage
         ]);
     }
 }

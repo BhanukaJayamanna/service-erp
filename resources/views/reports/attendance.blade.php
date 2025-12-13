@@ -37,11 +37,11 @@
             <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div>
                     <label for="start_date" class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
-                    <input type="date" id="start_date" name="start_date" value="{{ request('start_date', now()->startOfMonth()->format('Y-m-d')) }}" class="enterprise-input">
+                    <input type="date" id="start_date" name="start_date" value="{{ request('start_date', now()->startOfMonth()->format('Y/m/d')) }}" class="enterprise-input">
                 </div>
                 <div>
                     <label for="end_date" class="block text-sm font-medium text-gray-700 mb-1">End Date</label>
-                    <input type="date" id="end_date" name="end_date" value="{{ request('end_date', now()->format('Y-m-d')) }}" class="enterprise-input">
+                    <input type="date" id="end_date" name="end_date" value="{{ request('end_date', now()->format('Y/m/d')) }}" class="enterprise-input">
                 </div>
                 <div>
                     <label for="employee_id" class="block text-sm font-medium text-gray-700 mb-1">Employee</label>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Customer Portal - Service Station Management</title>
+    <title>Customer Portal - Vehicle Washing Centre Salawa</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
@@ -42,11 +42,15 @@
         <div class="w-full max-w-md relative z-10" x-data="{ showPassword: false, loading: false }">
             <!-- Header -->
             <div class="text-center mb-8">
-                <div class="mx-auto w-20 h-20 bg-white rounded-full flex items-center justify-center mb-4 shadow-xl">
-                    <i class="fas fa-car-side text-3xl text-indigo-600"></i>
+                <div class="mx-auto w-20 h-20 bg-white rounded-full flex items-center justify-center mb-4 shadow-xl p-2">
+                    @if(file_exists(public_path('images/logo-white.png')))
+                        <img src="{{ asset('images/logo-white.png') }}" alt="Vehicle Washing Centre Salawa" class="w-full h-full object-contain rounded-full" />
+                    @else
+                        <i class="fas fa-car-side text-3xl text-indigo-600"></i>
+                    @endif
                 </div>
-                <h1 class="text-3xl font-bold text-white mb-2">Welcome Back</h1>
-                <p class="text-indigo-100">Access your service portal</p>
+                <h1 class="text-3xl font-bold text-white mb-2">Vehicle Washing Centre</h1>
+                <p class="text-indigo-100">Salawa - Access your service portal</p>
             </div>
 
             <!-- Success/Error Messages -->

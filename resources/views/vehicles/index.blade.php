@@ -214,7 +214,7 @@
                         <div class="text-sm text-gray-900">
                             Last Service: 
                             @if($vehicle->jobCards->count() > 0)
-                                {{ $vehicle->jobCards->first()->completed_at ? $vehicle->jobCards->first()->completed_at->format('M j, Y') : 'In Progress' }}
+                                {{ $vehicle->jobCards->first()->completed_at ? $vehicle->jobCards->first()->completed_at->format('Y/m/d') : 'In Progress' }}
                             @else
                                 <span class="text-gray-400">Never</span>
                             @endif

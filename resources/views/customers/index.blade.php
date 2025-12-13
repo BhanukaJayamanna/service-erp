@@ -15,8 +15,15 @@
         </div>
     </div>
     <div class="mt-5 flex lg:ml-4 lg:mt-0">
-        <span class="hidden sm:block">
-            <button @click="importCustomers()" class="enterprise-btn-secondary">
+        <span class="hidden sm:block">            <a href="{{ route('customer-groups.index') }}" class="enterprise-btn-secondary">
+                <svg class="-ml-0.5 mr-1.5 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+                </svg>
+                Customer Groups
+            </a>
+        </span>
+
+        <span class="ml-3 hidden sm:block">            <button @click="importCustomers()" class="enterprise-btn-secondary">
                 <svg class="-ml-0.5 mr-1.5 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
                 </svg>
@@ -73,13 +80,15 @@
                     <dl>
                         <dt class="dashboard-stat-title">Total Customers</dt>
                         <dd class="flex items-baseline">
-                            <div class="dashboard-stat-value">{{ count($customers ?? []) }}</div>
+                            <div class="dashboard-stat-value">{{ $stats['total_customers'] ?? 0 }}</div>
+                            @if(($stats['total_customers'] ?? 0) > 0)
                             <div class="dashboard-stat-change-positive">
                                 <svg class="self-center flex-shrink-0 h-5 w-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
                                     <path fill-rule="evenodd" d="M5.293 9.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 7.414V15a1 1 0 11-2 0V7.414L6.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd" />
                                 </svg>
-                                +12
+                                Active
                             </div>
+                            @endif
                         </dd>
                     </dl>
                 </div>
@@ -100,7 +109,7 @@
                     <div class="ml-5 w-0 flex-1">
                         <dl>
                             <dt class="text-sm font-medium text-gray-500 truncate">Active Job Cards</dt>
-                            <dd class="text-2xl font-semibold text-gray-900">8</dd>
+                            <dd class="text-2xl font-semibold text-gray-900">{{ $stats['active_job_cards'] ?? 0 }}</dd>
                         </dl>
                     </div>
                 </div>
@@ -121,7 +130,7 @@
                     <div class="ml-5 w-0 flex-1">
                         <dl>
                             <dt class="text-sm font-medium text-gray-500 truncate">Avg. Customer Value</dt>
-                            <dd class="text-2xl font-semibold text-gray-900">LKR 12,450</dd>
+                            <dd class="text-2xl font-semibold text-gray-900">LKR {{ number_format($stats['avg_customer_value'] ?? 0, 2) }}</dd>
                         </dl>
                     </div>
                 </div>
@@ -142,7 +151,13 @@
                     <div class="ml-5 w-0 flex-1">
                         <dl>
                             <dt class="text-sm font-medium text-gray-500 truncate">Satisfaction Rating</dt>
-                            <dd class="text-2xl font-semibold text-gray-900">4.8/5</dd>
+                            <dd class="text-2xl font-semibold text-gray-900">
+                                @if(($stats['satisfaction_rating'] ?? 0) > 0)
+                                    {{ number_format($stats['satisfaction_rating'], 1) }}/5
+                                @else
+                                    No ratings yet
+                                @endif
+                            </dd>
                         </dl>
                     </div>
                 </div>
@@ -267,6 +282,7 @@
                                    class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
                         </th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Group</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vehicles</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
@@ -295,6 +311,18 @@
                                             <div class="text-sm text-gray-500">ID: #{{ $customer->customer_id ?? $customer->id ?? '' }}</div>
                                         </div>
                                     </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    @if($customer->group)
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium text-white" 
+                                              style="background-color: {{ $customer->group->color }}">
+                                            {{ $customer->group->name }}
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                            No Group
+                                        </span>
+                                    @endif
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="text-sm text-gray-900">{{ $customer->phone ?? '' }}</div>

@@ -189,7 +189,7 @@
                                 </td>
                                 <td class="enterprise-table-cell">
                                     <div class="text-sm text-gray-900">
-                                        {{ $jobCard->created_at->format('M j, Y') }}
+                                        {{ $jobCard->created_at->format('Y/m/d') }}
                                     </div>
                                     <div class="text-xs text-gray-400">
                                         {{ $jobCard->created_at->format('g:i A') }}
@@ -220,12 +220,15 @@
                                             </form>
                                         @endif
                                         
-                        @if($jobCard->status === 'completed')
-                            <a href="{{ route('job-cards.invoice', $jobCard) }}" 
-                               target="_blank"
+                        @if($jobCard->status === 'completed' && $jobCard->hasInvoice())
+                            <a href="{{ route('invoices.show', $jobCard->invoice) }}" 
                                class="action-link action-link-purple">
                                 Invoice
                             </a>
+                        @elseif($jobCard->status === 'completed' && !$jobCard->hasInvoice())
+                            <span class="action-link action-link-gray cursor-not-allowed">
+                                Generating...
+                            </span>
                         @endif                                        @if(Auth::user()->isAdmin())
                                             <form method="POST" action="{{ route('job-cards.destroy', $jobCard) }}" class="inline" onsubmit="return confirm('Are you sure you want to delete this job card? This action cannot be undone.')">
                                                 @csrf

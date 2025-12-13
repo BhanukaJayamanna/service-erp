@@ -37,12 +37,12 @@
                 <div>
                     <label for="date_from" class="block text-sm font-medium text-gray-700 mb-1">From Date</label>
                     <input type="date" class="input-field" id="date_from" name="date_from"
-                           value="{{ request('date_from') }}">
+                           value="{{ request('date_from') }}" placeholder="yyyy/mm/dd">
                 </div>
                 <div>
                     <label for="date_to" class="block text-sm font-medium text-gray-700 mb-1">To Date</label>
                     <input type="date" class="input-field" id="date_to" name="date_to"
-                           value="{{ request('date_to') }}">
+                           value="{{ request('date_to') }}" placeholder="yyyy/mm/dd">
                 </div>
                 <div>
                     <label for="cashier_id" class="block text-sm font-medium text-gray-700 mb-1">Cashier</label>

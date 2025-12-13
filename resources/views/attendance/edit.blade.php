@@ -50,7 +50,7 @@
                     <!-- Date -->
                     <div>
                         <label for="date" class="block text-sm font-semibold text-gray-700 mb-2">Date</label>
-                        <input type="date" id="date" name="date" value="{{ old('date', $attendance->date->format('Y-m-d')) }}" class="enterprise-input" required>
+                        <input type="date" id="date" name="date" value="{{ old('date', $attendance->date->format('Y-m-d')) }}" class="enterprise-input" placeholder="yyyy/mm/dd" required>
                         @error('date')
                             <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                         @enderror

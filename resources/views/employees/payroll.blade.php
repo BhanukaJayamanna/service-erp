@@ -156,7 +156,7 @@
                                     {{ ucfirst($payroll->status) }}
                                 </span>
                             </td>
-                            <td>{{ $payroll->created_at->format('M d, Y') }}</td>
+                            <td>{{ $payroll->created_at->format('Y/m/d') }}</td>
                             <td>
                                 <button class="btn btn-sm btn-outline-primary" onclick="viewPayrollDetails({{ $payroll->id }})">
                                     View

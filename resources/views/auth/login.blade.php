@@ -2,13 +2,17 @@
     <div class="space-y-6">
         <!-- Simple Header -->
         <div class="text-center mb-8">
-            <div class="w-12 h-12 bg-gray-900 rounded-lg flex items-center justify-center mx-auto mb-4">
-                <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m6.75 4.5v-3a1.5 1.5 0 011.5-1.5h3a1.5 1.5 0 011.5 1.5v3m-6 0a1.5 1.5 0 001.5 1.5h3a1.5 1.5 0 001.5-1.5m-6 0h6" />
-                </svg>
+            <div class="w-16 h-16 bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl flex items-center justify-center mx-auto mb-4 p-2">
+                @if(file_exists(public_path('images/logo-white.png')))
+                    <img src="{{ asset('images/logo-white.png') }}" alt="Vehicle Washing Centre Salawa" class="w-full h-full object-contain rounded-lg" />
+                @else
+                    <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0V6a1.5 1.5 0 013 0v12.75zM12 18.75a1.5 1.5 0 01-3 0V6a1.5 1.5 0 013 0v12.75zM15.75 18.75a1.5 1.5 0 01-3 0V6a1.5 1.5 0 013 0v12.75z" />
+                    </svg>
+                @endif
             </div>
-            <h2 class="text-xl font-semibold text-gray-900 mb-1">Welcome back</h2>
-            <p class="text-sm text-gray-600">Sign in to your account</p>
+            <h2 class="text-xl font-semibold text-gray-900 mb-1">Vehicle Washing Centre</h2>
+            <p class="text-sm text-gray-600">Salawa - Sign in to your account</p>
         </div>
 
         <!-- Session Status -->

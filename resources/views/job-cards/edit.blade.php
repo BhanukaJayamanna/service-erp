@@ -38,95 +38,120 @@
                 <p class="mt-1 text-sm text-gray-600">Update service details and requirements</p>
             </div>
             <div class="px-6 py-6 space-y-6">
-                <div class="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
                     <div>
-                        <label for="service_type" class="block text-sm font-medium text-gray-700 mb-2">Service Type *</label>
-                        <select id="service_type" 
-                                name="service_type" 
-                                x-model="form.service_type"
+                        <label for="customer_id" class="block text-sm font-medium text-gray-700 mb-2">Customer *</label>
+                        <select id="customer_id" 
+                                name="customer_id" 
+                                x-model="form.customer_id"
                                 class="enterprise-input" 
                                 required>
-                            <option value="regular_service">Regular Service</option>
-                            <option value="major_service">Major Service</option>
-                            <option value="repair">Repair</option>
-                            <option value="oil_change">Oil Change</option>
-                            <option value="brake_service">Brake Service</option>
-                            <option value="tire_service">Tire Service</option>
-                            <option value="electrical">Electrical</option>
-                            <option value="engine">Engine</option>
-                            <option value="transmission">Transmission</option>
-                            <option value="other">Other</option>
+                            <option value="">Select Customer</option>
+                            @foreach($customers as $customer)
+                                <option value="{{ $customer->id }}" {{ $customer->id == $jobCard->customer_id ? 'selected' : '' }}>
+                                    {{ $customer->name }}
+                                </option>
+                            @endforeach
                         </select>
                     </div>
 
                     <div>
-                        <label for="priority" class="block text-sm font-medium text-gray-700 mb-2">Priority</label>
-                        <select id="priority" 
-                                name="priority" 
-                                x-model="form.priority"
-                                class="enterprise-input">
-                            <option value="normal">Normal</option>
-                            <option value="high">High</option>
-                            <option value="urgent">Urgent</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label for="assigned_to" class="block text-sm font-medium text-gray-700 mb-2">Assign to Technician</label>
-                        <select id="assigned_to" 
-                                name="assigned_to" 
-                                x-model="form.assigned_to"
-                                class="enterprise-input">
-                            <option value="">Select Technician</option>
-                            @foreach($technicians as $technician)
-                                <option value="{{ $technician->id }}">{{ $technician->name }}</option>
+                        <label for="vehicle_id" class="block text-sm font-medium text-gray-700 mb-2">Vehicle *</label>
+                        <select id="vehicle_id" 
+                                name="vehicle_id" 
+                                x-model="form.vehicle_id"
+                                class="enterprise-input" 
+                                required>
+                            <option value="">Select Vehicle</option>
+                            @foreach($vehicles as $vehicle)
+                                <option value="{{ $vehicle->id }}" {{ $vehicle->id == $jobCard->vehicle_id ? 'selected' : '' }}>
+                                    {{ $vehicle->license_plate }} - {{ $vehicle->make }} {{ $vehicle->model }}
+                                </option>
                             @endforeach
                         </select>
                     </div>
                 </div>
 
-                <div>
-                    <label for="description" class="block text-sm font-medium text-gray-700 mb-2">Service Description *</label>
-                    <textarea id="description" 
-                              name="description" 
-                              x-model="form.description"
-                              rows="4" 
-                              class="enterprise-input" 
-                              placeholder="Describe the service to be performed..."
-                              required></textarea>
-                </div>
+                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div>
+                        <label for="cashier_id" class="block text-sm font-medium text-gray-700 mb-2">Cashier *</label>
+                        <select id="cashier_id" 
+                                name="cashier_id" 
+                                x-model="form.cashier_id"
+                                class="enterprise-input" 
+                                required>
+                            <option value="">Select Cashier</option>
+                            @foreach($users as $user)
+                                <option value="{{ $user->id }}" {{ $user->id == $jobCard->cashier_id ? 'selected' : '' }}>
+                                    {{ $user->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
 
-                <div>
-                    <label for="customer_complaint" class="block text-sm font-medium text-gray-700 mb-2">Customer Complaint</label>
-                    <textarea id="customer_complaint" 
-                              name="customer_complaint" 
-                              x-model="form.customer_complaint"
-                              rows="3" 
-                              class="enterprise-input" 
-                              placeholder="Any specific issues reported by the customer..."></textarea>
+                    <div>
+                        <label for="supervisor_id" class="block text-sm font-medium text-gray-700 mb-2">Supervisor</label>
+                        <select id="supervisor_id" 
+                                name="supervisor_id" 
+                                x-model="form.supervisor_id"
+                                class="enterprise-input">
+                            <option value="">Select Supervisor</option>
+                            @foreach($users as $user)
+                                <option value="{{ $user->id }}" {{ $user->id == $jobCard->supervisor_id ? 'selected' : '' }}>
+                                    {{ $user->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
                     <div>
-                        <label for="estimated_hours" class="block text-sm font-medium text-gray-700 mb-2">Estimated Hours</label>
+                        <label for="current_mileage" class="block text-sm font-medium text-gray-700 mb-2">Current Mileage</label>
                         <input type="number" 
-                               id="estimated_hours" 
-                               name="estimated_hours" 
-                               x-model="form.estimated_hours"
-                               step="0.5" 
+                               id="current_mileage" 
+                               name="current_mileage" 
+                               x-model="form.current_mileage"
+                               value="{{ $jobCard->current_mileage }}"
                                min="0" 
                                class="enterprise-input" 
-                               placeholder="0.0">
+                               placeholder="0">
                     </div>
 
                     <div>
-                        <label for="expected_delivery" class="block text-sm font-medium text-gray-700 mb-2">Expected Delivery</label>
-                        <input type="datetime-local" 
-                               id="expected_delivery" 
-                               name="expected_delivery" 
-                               x-model="form.expected_delivery"
-                               class="enterprise-input">
+                        <label for="status" class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                        <select id="status" 
+                                name="status" 
+                                x-model="form.status"
+                                class="enterprise-input">
+                            <option value="created" {{ $jobCard->status == 'created' ? 'selected' : '' }}>Created</option>
+                            <option value="in_progress" {{ $jobCard->status == 'in_progress' ? 'selected' : '' }}>In Progress</option>
+                            <option value="waiting_approval" {{ $jobCard->status == 'waiting_approval' ? 'selected' : '' }}>Waiting Approval</option>
+                            <option value="approved" {{ $jobCard->status == 'approved' ? 'selected' : '' }}>Approved</option>
+                            <option value="completed" {{ $jobCard->status == 'completed' ? 'selected' : '' }}>Completed</option>
+                            <option value="cancelled" {{ $jobCard->status == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                        </select>
                     </div>
+                </div>
+
+                <div>
+                    <label for="customer_complaints" class="block text-sm font-medium text-gray-700 mb-2">Customer Complaints</label>
+                    <textarea id="customer_complaints" 
+                              name="customer_complaints" 
+                              x-model="form.customer_complaints"
+                              rows="3" 
+                              class="enterprise-input" 
+                              placeholder="Any specific issues reported by the customer...">{{ $jobCard->customer_complaints }}</textarea>
+                </div>
+
+                <div>
+                    <label for="inspection_notes" class="block text-sm font-medium text-gray-700 mb-2">Inspection Notes</label>
+                    <textarea id="inspection_notes" 
+                              name="inspection_notes" 
+                              x-model="form.inspection_notes"
+                              rows="3" 
+                              class="enterprise-input" 
+                              placeholder="Technical inspection notes...">{{ $jobCard->inspection_notes }}</textarea>
                 </div>
             </div>
         </div>
@@ -285,21 +310,32 @@ function jobCardEditForm() {
     return {
         loading: false,
         form: {
-            service_type: @json($jobCard->service_type),
-            priority: @json($jobCard->priority),
-            assigned_to: @json($jobCard->assigned_to),
-            description: @json($jobCard->description),
-            customer_complaint: @json($jobCard->customer_complaint),
-            estimated_hours: @json($jobCard->estimated_hours),
-            expected_delivery: @json($jobCard->expected_delivery ? $jobCard->expected_delivery->format('Y-m-d\TH:i') : ''),
-            service_cost: @json($jobCard->service_cost),
-            material_cost: @json($jobCard->material_cost),
-            total_amount: @json($jobCard->total_amount),
-            status: @json($jobCard->status),
-            completed_at: @json($jobCard->completed_at ? $jobCard->completed_at->format('Y-m-d\TH:i') : ''),
-            work_summary: @json($jobCard->work_summary)
+            customer_id: {{ $jobCard->customer_id ?: 'null' }},
+            vehicle_id: {{ $jobCard->vehicle_id ?: 'null' }},
+            current_mileage: {{ $jobCard->current_mileage ?: 'null' }},
+            customer_complaints: @json($jobCard->customer_complaints ?: ''),
+            inspection_notes: @json($jobCard->inspection_notes ?: ''),
+            cashier_id: {{ $jobCard->cashier_id ?: 'null' }},
+            supervisor_id: {{ $jobCard->supervisor_id ?: 'null' }},
+            subtotal: {{ $jobCard->subtotal ?: 0 }},
+            tax_amount: {{ $jobCard->tax_amount ?: 0 }},
+            discount_amount: {{ $jobCard->discount_amount ?: 0 }},
+            total_amount: {{ $jobCard->total_amount ?: 0 }},
+            status: @json($jobCard->status ?: 'created')
         },
-        materials: @json($jobCard->materials ?? []),
+        items: @json($jobCard->items ?? []),
+        materials: [
+            @foreach($jobCard->materials as $material)
+                {
+                    id: {{ $material->id }},
+                    product_id: {{ $material->product_id }},
+                    quantity: {{ $material->quantity }},
+                    unit_cost: {{ $material->unit_cost }},
+                    total_cost: {{ $material->total_cost }},
+                    product_name: @json($material->product->name ?? 'Unknown Product')
+                }@if(!$loop->last),@endif
+            @endforeach
+        ],
 
         calculateTotal() {
             const serviceAmount = parseFloat(this.form.service_cost || 0);

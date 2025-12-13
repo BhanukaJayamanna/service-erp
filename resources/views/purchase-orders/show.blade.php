@@ -91,7 +91,7 @@
                             <div>
                                 <dt class="text-sm font-medium text-gray-500">Expected Date</dt>
                                 <dd class="mt-1 text-sm text-gray-900">
-                                    {{ $purchaseOrder->expected_date ? $purchaseOrder->expected_date->format('F d, Y') : 'Not specified' }}
+                                    {{ $purchaseOrder->expected_date ? $purchaseOrder->expected_date->format('Y/m/d') : 'Not specified' }}
                                 </dd>
                             </div>
                             <div>

@@ -180,12 +180,12 @@
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
                             <div class="text-sm text-gray-900">
-                                {{ \Carbon\Carbon::parse($shift['started_at'])->format('M j, Y H:i') }}
+                                {{ \Carbon\Carbon::parse($shift['started_at'])->format('Y/m/d H:i') }}
                             </div>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
                             <div class="text-sm text-gray-900">
-                                {{ \Carbon\Carbon::parse($shift['ended_at'])->format('M j, Y H:i') }}
+                                {{ \Carbon\Carbon::parse($shift['ended_at'])->format('Y/m/d H:i') }}
                             </div>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">

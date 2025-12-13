@@ -164,9 +164,65 @@
                 </div>
             </div>
             @endif
-        </div>
 
-        <!-- Sidebar Information -->
+            <!-- Default Materials -->
+            <div class="enterprise-card rounded-xl mt-6">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-900">Default Service Materials</h3>
+                    <p class="mt-1 text-sm text-gray-600">Materials commonly used for servicing this vehicle</p>
+                </div>
+                <div class="px-6 py-6">
+                    @if($vehicle->activeDefaultMaterials->count() > 0)
+                        <div class="space-y-3">
+                            @foreach($vehicle->activeDefaultMaterials as $defaultMaterial)
+                                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="flex-shrink-0">
+                                                <div class="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center">
+                                                    <svg class="h-4 w-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <p class="text-sm font-medium text-gray-900">{{ $defaultMaterial->product->name }}</p>
+                                                <p class="text-xs text-gray-500">SKU: {{ $defaultMaterial->product->sku }}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-sm font-medium text-gray-900">{{ $defaultMaterial->default_quantity }}</p>
+                                        <p class="text-xs text-gray-500">units</p>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                        <div class="mt-4">
+                            <a href="{{ route('vehicles.edit', $vehicle->id) }}" class="text-sm text-blue-600 hover:text-blue-500">
+                                Edit default materials →
+                            </a>
+                        </div>
+                    @else
+                        <div class="text-center py-8">
+                            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                            </svg>
+                            <h3 class="mt-2 text-sm font-medium text-gray-900">No default materials</h3>
+                            <p class="mt-1 text-sm text-gray-500">Add default materials for faster job card creation.</p>
+                            <div class="mt-4">
+                                <a href="{{ route('vehicles.edit', $vehicle->id) }}" class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                    <svg class="-ml-0.5 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                    </svg>
+                                    Add Materials
+                                </a>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
         <div class="space-y-6">
             <!-- Customer Information -->
             <div class="enterprise-card rounded-xl">

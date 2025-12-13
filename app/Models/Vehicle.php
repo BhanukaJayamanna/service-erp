@@ -50,35 +50,19 @@ class Vehicle extends Model
     }
 
     /**
-     * Get compatible materials for this vehicle.
+     * Get the default materials for this vehicle.
      */
-    public function compatibleMaterials()
+    public function defaultMaterials(): HasMany
     {
-        return VehicleMaterialCompatibility::getCompatibleMaterials($this);
+        return $this->hasMany(VehicleDefaultMaterial::class);
     }
 
     /**
-     * Get required materials for this vehicle.
+     * Get the active default materials for this vehicle.
      */
-    public function requiredMaterials()
+    public function activeDefaultMaterials(): HasMany
     {
-        return VehicleMaterialCompatibility::getCompatibleMaterials($this, 'required');
-    }
-
-    /**
-     * Get recommended materials for this vehicle.
-     */
-    public function recommendedMaterials()
-    {
-        return VehicleMaterialCompatibility::getCompatibleMaterials($this, 'recommended');
-    }
-
-    /**
-     * Check if a specific product is compatible with this vehicle.
-     */
-    public function isProductCompatible(Product $product): bool
-    {
-        return VehicleMaterialCompatibility::isProductCompatible($product, $this);
+        return $this->defaultMaterials()->active()->with('product');
     }
 
     /**

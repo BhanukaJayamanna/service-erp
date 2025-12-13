@@ -5,7 +5,18 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Service Center') }} - Professional Service Station Management</title>
+        <title>{{ config('app.name', 'Vehicle Washing Centre Salawa') }} - Professional Vehicle Care Services</title>
+
+        <!-- Favicons (only if files exist) -->
+        @if(file_exists(public_path('favicon.ico')))
+            <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+        @endif
+        @if(file_exists(public_path('images/favicon-32x32.png')))
+            <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon-32x32.png') }}">
+        @endif
+        @if(file_exists(public_path('images/apple-touch-icon.png')))
+            <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
+        @endif
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -266,14 +277,18 @@
                     <div class="flex grow flex-col gap-y-5 overflow-y-auto enterprise-gradient px-6 pb-4">
                         <div class="flex h-16 shrink-0 items-center">
                             <div class="flex items-center space-x-3">
-                                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10">
-                                    <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0V6a1.5 1.5 0 013 0v12.75zM12 18.75a1.5 1.5 0 01-3 0V6a1.5 1.5 0 013 0v12.75zM15.75 18.75a1.5 1.5 0 01-3 0V6a1.5 1.5 0 013 0v12.75z" />
-                                    </svg>
+                                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 p-1">
+                                    @if(file_exists(public_path('images/logo-white.png')))
+                                        <img src="{{ asset('images/logo-white.png') }}" alt="Vehicle Washing Centre Salawa" class="w-full h-full object-contain rounded-lg" />
+                                    @else
+                                        <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0V6a1.5 1.5 0 013 0v12.75zM12 18.75a1.5 1.5 0 01-3 0V6a1.5 1.5 0 013 0v12.75zM15.75 18.75a1.5 1.5 0 01-3 0V6a1.5 1.5 0 013 0v12.75z" />
+                                        </svg>
+                                    @endif
                                 </div>
                                 <div>
-                                    <h1 class="text-lg font-bold text-white">Service Center</h1>
-                                    <p class="text-xs text-blue-200">SurgeQ</p>
+                                    <h1 class="text-lg font-bold text-white">Vehicle Washing Centre</h1>
+                                    <p class="text-xs text-blue-200">Salawa</p>
                                 </div>
                             </div>
                         </div>
@@ -290,14 +305,18 @@
                 <!-- Enhanced Logo -->
                 <div class="flex h-16 shrink-0 items-center border-b border-white/8 pb-4 mb-6">
                     <div class="flex items-center space-x-3">
-                        <div class="flex h-11 w-11 items-center justify-center rounded-2xl glass-effect">
-                            <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0V6a1.5 1.5 0 013 0v12.75zM12 18.75a1.5 1.5 0 01-3 0V6a1.5 1.5 0 013 0v12.75zM15.75 18.75a1.5 1.5 0 01-3 0V6a1.5 1.5 0 013 0v12.75z" />
-                            </svg>
+                        <div class="flex h-11 w-11 items-center justify-center rounded-2xl glass-effect p-1">
+                            @if(file_exists(public_path('images/logo-white.png')))
+                                <img src="{{ asset('images/logo-white.png') }}" alt="Vehicle Washing Centre Salawa" class="w-full h-full object-contain rounded-xl" />
+                            @else
+                                <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0V6a1.5 1.5 0 013 0v12.75zM12 18.75a1.5 1.5 0 01-3 0V6a1.5 1.5 0 013 0v12.75zM15.75 18.75a1.5 1.5 0 01-3 0V6a1.5 1.5 0 013 0v12.75z" />
+                                </svg>
+                            @endif
                         </div>
                         <div>
-                            <h1 class="text-lg font-bold text-white tracking-tight">Service Center</h1>
-                            <p class="text-xs text-blue-200 font-medium tracking-wide">SurgeQ</p>
+                            <h1 class="text-lg font-bold text-white tracking-tight">Vehicle Washing Centre</h1>
+                            <p class="text-xs text-blue-200 font-medium tracking-wide">Salawa</p>
                         </div>
                     </div>
                 </div>

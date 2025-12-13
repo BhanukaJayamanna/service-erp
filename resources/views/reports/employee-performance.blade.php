@@ -25,13 +25,13 @@
                     <div class="col-md-3">
                         <div class="form-group">
                             <label for="start_date">Start Date</label>
-                            <input type="date" class="enterprise-input" id="start_date" name="start_date" value="{{ request('start_date', $startDate) }}">
+                            <input type="date" class="enterprise-input" id="start_date" name="start_date" value="{{ request('start_date', $startDate) }}" placeholder="yyyy/mm/dd">
                         </div>
                     </div>
                     <div class="col-md-3">
                         <div class="form-group">
                             <label for="end_date">End Date</label>
-                            <input type="date" class="enterprise-input" id="end_date" name="end_date" value="{{ request('end_date', $endDate) }}">
+                            <input type="date" class="enterprise-input" id="end_date" name="end_date" value="{{ request('end_date', $endDate) }}" placeholder="yyyy/mm/dd">
                         </div>
                     </div>
                     <div class="col-md-3">

@@ -6,8 +6,8 @@
     <title>Invoice - {{ $invoice->invoice_number }}</title>
     <style>
         @page {
-            size: A4;
-            margin: 8mm;
+            size: A5 portrait;
+            margin: 6mm 8mm;
         }
 
         * {
@@ -17,403 +17,486 @@
         }
 
         body {
-            font-family: 'Arial', 'Helvetica Neue', Helvetica, sans-serif;
-            font-size: 12px;
-            line-height: 1.4;
-            color: #2d3748;
-            background: #ffffff;
+            font-family: 'Arial', sans-serif;
+            font-size: 9px;
+            line-height: 1.3;
+            color: #333;
+            background: #fff;
         }
 
         .invoice-container {
-            max-width: 210mm;
+            width: 100%;
+            max-width: 132mm;
             margin: 0 auto;
-            background: #ffffff;
-            border: 2px solid #2d3748;
-            position: relative;
+            border: 1px solid #ddd;
+            min-height: 180mm;
         }
 
-        /* Header with branding */
+        /* Header Section */
         .header {
-            background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
-            color: white;
-            padding: 15px;
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            border-bottom: 3px solid #e53e3e;
+            align-items: flex-start;
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+            page-break-after: avoid;
+            page-break-inside: avoid;
+        }
+
+        .company-section {
+            flex: 1;
+        }
+
+        .company-name {
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 2px;
+        }
+
+        .company-details {
+            font-size: 7px;
+            color: #666;
+            line-height: 1.2;
+        }
+
+        .contact-section {
+            text-align: right;
+            font-size: 7px;
+            color: #666;
+            line-height: 1.2;
+        }
+
+        /* Invoice To Section */
+        .invoice-to-section {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+            page-break-after: avoid;
+            page-break-inside: avoid;
+        }
+
+        .invoice-to-header {
+            background: #1e40af;
+            color: white;
+            padding: 4px 6px;
+            font-size: 8px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .invoice-title-section {
+            text-align: center;
+            margin: 8px 0;
+            page-break-after: avoid;
+            page-break-inside: avoid;
+        }
+
+        .invoice-title {
+            background: #1e40af;
+            color: white;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 4px;
+        }
+
+        .invoice-meta {
+            font-size: 7px;
+            color: #666;
+        }
+
+        .customer-vehicle-grid {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .customer-info, .vehicle-info {
+            flex: 1;
+            font-size: 8px;
+            line-height: 1.3;
+        }
+
+        /* Service Details Table */
+        .service-section {
+            margin: 8px 0;
+            page-break-inside: avoid;
+        }
+
+        .section-header {
+            background: #1e40af;
+            color: white;
+            padding: 4px 6px;
+            font-size: 8px;
+            font-weight: bold;
+            margin-bottom: 0;
             page-break-after: avoid;
         }
 
-        .company-branding {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .company-logo {
-            width: 50px;
-            height: 50px;
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            font-weight: bold;
-        }
-
-        .company-info h1 {
-            font-size: 20px;
-            font-weight: bold;
-            margin-bottom: 2px;
-        }
-
-        .company-info p {
-            font-size: 10px;
-            opacity: 0.9;
-        }
-
-        .invoice-details {
-            text-align: right;
-        }
-
-        .invoice-details h2 {
-            font-size: 18px;
-            margin-bottom: 5px;
-        }
-
-        .invoice-details p {
-            font-size: 11px;
-            margin-bottom: 2px;
-        }
-
-        /* Customer and vehicle info */
-        .info-section {
-            display: flex;
-            gap: 20px;
-            padding: 15px;
-            border-bottom: 1px solid #e2e8f0;
-            page-break-inside: avoid;
-        }
-
-        .info-box {
-            flex: 1;
-            background: #f7fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 6px;
-            padding: 12px;
-        }
-
-        .info-box h3 {
-            font-size: 13px;
-            font-weight: bold;
-            color: #2d3748;
-            margin-bottom: 8px;
-            border-bottom: 1px solid #cbd5e0;
-            padding-bottom: 4px;
-        }
-
-        .info-box p {
-            margin-bottom: 4px;
-            font-size: 11px;
-        }
-
-        .info-box strong {
-            color: #4a5568;
-        }
-
-        /* Services and materials table */
-        .services-section {
-            padding: 15px;
-            page-break-inside: avoid;
-        }
-
-        .section-title {
-            font-size: 14px;
-            font-weight: bold;
-            color: #2d3748;
-            margin-bottom: 10px;
-            padding-bottom: 5px;
-            border-bottom: 2px solid #e53e3e;
-        }
-
-        table {
+        .table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 15px;
+            margin-bottom: 8px;
+            font-size: 8px;
+            border: 1px solid #ddd;
         }
 
-        th, td {
-            padding: 8px 10px;
+        .table th {
+            background: #f8f9ff;
+            color: #333;
+            padding: 4px 6px;
             text-align: left;
-            border-bottom: 1px solid #e2e8f0;
-            font-size: 11px;
-        }
-
-        th {
-            background: #f7fafc;
             font-weight: bold;
-            color: #2d3748;
-            border-bottom: 2px solid #cbd5e0;
+            font-size: 7px;
+            border-bottom: 1px solid #ddd;
+            page-break-after: avoid;
+            page-break-inside: avoid;
         }
 
-        .text-right {
+        .table td {
+            padding: 4px 6px;
+            border-bottom: 1px solid #eee;
+            vertical-align: top;
+            font-size: 7px;
+        }
+
+        .table tr {
+            page-break-inside: avoid;
+        }
+
+        .table tbody tr:nth-child(even) {
+            background: #f8f9ff;
+        }
+
+        /* Large table handling */
+        .table-wrapper {
+            page-break-inside: auto;
+        }
+
+        .table tbody tr:nth-child(20n) {
+            page-break-after: auto;
+        }
+
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+
+        /* Charges Details Section */
+        .charges-section {
+            margin: 8px 0;
+            page-break-inside: avoid;
+        }
+
+        .charges-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid #ddd;
+        }
+
+        .charges-table th {
+            background: #1e40af;
+            color: white;
+            padding: 4px 6px;
+            font-size: 8px;
+            font-weight: bold;
+            text-align: left;
+        }
+
+        .charges-table td {
+            padding: 4px 6px;
+            border-bottom: 1px solid #eee;
+            font-size: 8px;
+        }
+
+        .amount-cell {
             text-align: right;
-        }
-
-        .text-center {
-            text-align: center;
-        }
-
-        /* Totals section */
-        .totals-section {
-            padding: 15px;
-            background: #f7fafc;
-            border-top: 2px solid #e2e8f0;
-            page-break-inside: avoid;
-        }
-
-        .totals-table {
-            width: 300px;
-            margin-left: auto;
-            background: white;
-            border: 1px solid #e2e8f0;
-            border-radius: 6px;
-            overflow: hidden;
-        }
-
-        .totals-table td {
-            padding: 10px 15px;
-            border-bottom: 1px solid #e2e8f0;
-        }
-
-        .totals-table tr:last-child td {
-            border-bottom: none;
-            background: #2d3748;
-            color: white;
             font-weight: bold;
-            font-size: 13px;
         }
 
-        /* Footer */
-        .footer {
-            padding: 15px;
-            background: #2d3748;
-            color: white;
-            text-align: center;
-            font-size: 10px;
-            border-top: 3px solid #e53e3e;
+        /* Payment Section */
+        .payment-section {
+            margin: 8px 0;
+            border: 1px solid #ddd;
             page-break-inside: avoid;
         }
 
-        .footer p {
-            margin-bottom: 5px;
+        .payment-header {
+            background: #1e40af;
+            color: white;
+            padding: 4px 6px;
+            font-size: 8px;
+            font-weight: bold;
         }
 
-        /* Status badge */
-        .status-badge {
-            display: inline-block;
-            padding: 3px 8px;
-            border-radius: 12px;
+        .payment-details {
+            padding: 6px;
+            font-size: 7px;
+            line-height: 1.3;
+        }
+
+        /* Total Section */
+        .total-section {
+            background: #f0f7ff;
+            padding: 6px;
+            border: 1px solid #1e40af;
+            text-align: center;
+            margin: 6px 0;
+            page-break-inside: avoid;
+        }
+
+        .total-amount {
             font-size: 10px;
             font-weight: bold;
-            text-transform: uppercase;
+            color: #1e40af;
         }
 
-        .status-pending {
-            background: #fef3c7;
-            color: #d97706;
-        }
-
-        .status-paid {
-            background: #d1fae5;
-            color: #065f46;
-        }
-
-        .status-overdue {
-            background: #fee2e2;
-            color: #dc2626;
-        }
-
-        .status-partial {
-            background: #dbeafe;
-            color: #2563eb;
-        }
-
-        /* Notes section */
-        .notes-section {
-            padding: 15px;
-            border-top: 1px solid #e2e8f0;
+        /* Thank You Section */
+        .thank-you {
+            background: #1e40af;
+            color: white;
+            padding: 6px;
+            text-align: center;
+            font-size: 8px;
+            font-weight: bold;
+            margin-top: 8px;
             page-break-inside: avoid;
         }
 
-        .notes-box {
-            background: #fefce8;
-            border: 1px solid #fbbf24;
-            border-radius: 6px;
-            padding: 10px;
+        /* Page break controls */
+        .no-break {
+            page-break-inside: avoid;
         }
 
-        .notes-box p {
-            font-size: 11px;
-            color: #92400e;
-            margin-bottom: 5px;
+        .break-before {
+            page-break-before: always;
         }
 
-        .notes-box p:last-child {
-            margin-bottom: 0;
+        .break-after {
+            page-break-after: always;
+        }
+
+        /* Responsive adjustments for large lists */
+        @media print {
+            .service-section {
+                max-height: 120mm;
+                overflow: visible;
+            }
+            
+            .table {
+                font-size: 7px;
+            }
+            
+            .table td, .table th {
+                padding: 3px 4px;
+                line-height: 1.2;
+            }
+            
+            /* Force page break for very long tables */
+            .table tbody tr:nth-child(25n) {
+                page-break-after: always;
+            }
+        }
+
+        /* Compact mode for large datasets */
+        .compact-mode .table {
+            font-size: 6px;
+        }
+
+        .compact-mode .table td,
+        .compact-mode .table th {
+            padding: 2px 3px;
+        }
+
+        .compact-mode .section-header {
+            padding: 3px 5px;
+            font-size: 7px;
         }
     </style>
 </head>
 <body>
     <div class="invoice-container">
         <!-- Header -->
-        <div class="header">
-            <div class="company-branding">
-                <div class="company-logo">SS</div>
-                <div class="company-info">
-                    <h1>Service Center</h1>
-                    <p>Professional Automotive Service</p>
-                    <p>SurgeQ System</p>
+        <div class="header no-break">
+            <div class="company-section">
+                <div class="company-name">SERVICE STATION</div>
+                <div class="company-details">
+                    Professional Automotive Service<br>
+                    Complete Vehicle Maintenance
                 </div>
             </div>
-            <div class="invoice-details">
-                <h2>INVOICE</h2>
-                <p><strong>Invoice #:</strong> {{ $invoice->invoice_number }}</p>
-                <p><strong>Date:</strong> {{ $invoice->invoice_date->format('M j, Y') }}</p>
-                <p><strong>Due Date:</strong> {{ $invoice->due_date->format('M j, Y') }}</p>
-                <p><span class="status-badge status-{{ $invoice->status }}">
-                    {{ ucfirst($invoice->status) }}
-                </span></p>
+            <div class="contact-section">
+                <strong>Address:</strong><br>
+                Main Street, Colombo<br>
+                Sri Lanka<br><br>
+                <strong>Phone:</strong> +94 11 123 4567<br>
+                <strong>Email:</strong> info@servicestation.lk
             </div>
         </div>
 
-        <!-- Customer and Vehicle Info -->
-        <div class="info-section">
-            <div class="info-box">
-                <h3>Customer Information</h3>
-                <p><strong>Name:</strong> {{ $invoice->customer->name }}</p>
-                <p><strong>Phone:</strong> {{ $invoice->customer->phone }}</p>
-                @if($invoice->customer->email)
-                    <p><strong>Email:</strong> {{ $invoice->customer->email }}</p>
+        <!-- Invoice To Section -->
+        <div class="invoice-to-section no-break">
+            <div class="invoice-to-header">INVOICE TO</div>
+            <div class="customer-vehicle-grid">
+                <div class="customer-info">
+                    <strong>{{ $invoice->customer->name ?? 'N/A' }}</strong><br>
+                    Phone: {{ $invoice->customer->phone ?? 'N/A' }}<br>
+                    @if($invoice->customer->email)
+                    Email: {{ $invoice->customer->email }}<br>
+                    @endif
+                </div>
+                @if($invoice->jobCard && $invoice->jobCard->vehicle)
+                <div class="vehicle-info">
+                    <strong>Vehicle:</strong> {{ $invoice->jobCard->vehicle->license_plate ?? 'N/A' }}<br>
+                    <strong>Model:</strong> {{ $invoice->jobCard->vehicle->make }} {{ $invoice->jobCard->vehicle->model }}<br>
+                    <strong>Year:</strong> {{ $invoice->jobCard->vehicle->year ?? 'N/A' }}
+                </div>
                 @endif
             </div>
+        </div>
 
-            @if($invoice->jobCard && $invoice->jobCard->vehicle)
-            <div class="info-box">
-                <h3>Vehicle Information</h3>
-                <p><strong>License Plate:</strong> {{ $invoice->jobCard->vehicle->license_plate ?? 'N/A' }}</p>
-                <p><strong>Make/Model:</strong> {{ $invoice->jobCard->vehicle->make }} {{ $invoice->jobCard->vehicle->model }}</p>
-                <p><strong>Year:</strong> {{ $invoice->jobCard->vehicle->year ?? 'N/A' }}</p>
-                <p><strong>VIN:</strong> {{ $invoice->jobCard->vehicle->vin ?? 'N/A' }}</p>
+        <!-- Invoice Title Section -->
+        <div class="invoice-title-section no-break">
+            <div class="invoice-title">SERVICE INVOICE</div>
+            <div class="invoice-meta">
+                <strong>Invoice #:</strong> {{ $invoice->invoice_number }} | 
+                <strong>Date:</strong> {{ $invoice->invoice_date->format('Y/m/d') }} | 
+                <strong>Job Card:</strong> {{ $invoice->jobCard->job_number ?? 'N/A' }}
+            </div>
+        </div>
+
+        <!-- Service Details -->
+        @if($invoice->jobCard && $invoice->jobCard->items && $invoice->jobCard->items->count() > 0)
+        <div class="service-section {{ $invoice->jobCard->items->count() > 15 ? 'compact-mode' : '' }}">
+            <div class="section-header">Service Details</div>
+            <div class="table-wrapper">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th style="width: 45%;">Service Description</th>
+                            <th style="width: 15%;">Qty</th>
+                            <th style="width: 20%;">Cost</th>
+                            <th style="width: 20%;">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($invoice->jobCard->items->unique('service_type_id') as $index => $item)
+                        <tr {{ $index > 0 && $index % 20 == 0 ? 'class=break-before' : '' }}>
+                            <td>{{ $item->serviceType->name ?? 'Service' }}</td>
+                            <td class="text-center">{{ $item->quantity ?? 1 }}</td>
+                            <td class="text-right">{{ number_format($item->unit_price ?? 0, 2) }}</td>
+                            <td class="text-right">{{ number_format($item->total_price ?? 0, 2) }}</td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        @endif
+
+        <!-- Materials/Parts Details -->
+        @if($invoice->jobCard && $invoice->jobCard->materials && $invoice->jobCard->materials->count() > 0)
+        <div class="service-section {{ $invoice->jobCard->materials->count() > 15 ? 'compact-mode' : '' }}">
+            <div class="section-header">Parts & Materials</div>
+            <div class="table-wrapper">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th style="width: 45%;">Material Description</th>
+                            <th style="width: 15%;">Qty</th>
+                            <th style="width: 20%;">Cost</th>
+                            <th style="width: 20%;">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @php $materialCount = $invoice->jobCard->materials->count(); @endphp
+                        @foreach($invoice->jobCard->materials as $index => $material)
+                        <tr {{ $index > 0 && $index % 20 == 0 ? 'class=break-before' : '' }}>
+                            <td>
+                                {{ $material->product->name ?? 'Material' }}
+                                @if($material->product->code)
+                                <br><small style="color: #666;">({{ $material->product->code }})</small>
+                                @endif
+                            </td>
+                            <td class="text-center">{{ $material->quantity_used ?? 1 }}</td>
+                            <td class="text-right">{{ number_format($material->unit_cost ?? 0, 2) }}</td>
+                            <td class="text-right">{{ number_format($material->total_cost ?? 0, 2) }}</td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            
+            @if($materialCount > 20)
+            <!-- Summary for large lists -->
+            <div style="margin-top: 4px; padding: 4px; background: #f9f9f9; border-left: 3px solid #1e40af; font-size: 7px;">
+                <strong>Materials Summary:</strong> {{ $materialCount }} items total
+            </div>
+            @endif
+        </div>
+        @endif
+
+        <!-- Charges Details -->
+        <div class="charges-section">
+            <table class="charges-table">
+                <thead>
+                    <tr>
+                        <th>Charges Details</th>
+                        <th style="width: 30%;">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Sub Total</td>
+                        <td class="amount-cell">{{ number_format($invoice->subtotal, 2) }}</td>
+                    </tr>
+                    @if($invoice->tax_amount > 0)
+                    <tr>
+                        <td>Tax</td>
+                        <td class="amount-cell">{{ number_format($invoice->tax_amount, 2) }}</td>
+                    </tr>
+                    @endif
+                    @if($invoice->discount_amount > 0)
+                    <tr>
+                        <td>Discount</td>
+                        <td class="amount-cell">-{{ number_format($invoice->discount_amount, 2) }}</td>
+                    </tr>
+                    @endif
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="payment-section">
+            <div class="payment-header">Payment Method</div>
+            <div class="payment-details">
+                <strong>Payment Type:</strong> {{ ucfirst($invoice->payment_method ?? 'Cash') }}<br>
+                @if($invoice->payment_method == 'bank_transfer')
+                <strong>Bank Code:</strong> {{ $invoice->bank_code ?? 'N/A' }}<br>
+                <strong>Account No:</strong> {{ $invoice->account_number ?? 'N/A' }}<br>
+                @endif
+                <strong>Status:</strong> {{ ucfirst($invoice->status) }}
+            </div>
+        </div>
+
+        <!-- Total Amount -->
+        <div class="total-section no-break">
+            <div class="total-amount">Total Charges: LKR {{ number_format($invoice->total_amount, 2) }}</div>
+            @if($invoice->balance > 0)
+            <div style="margin-top: 4px; font-size: 10px; color: #dc2626;">
+                <strong>Balance Due: LKR {{ number_format($invoice->balance, 2) }}</strong>
             </div>
             @endif
         </div>
 
-        <!-- Services Section -->
-        @if($invoice->jobCard && $invoice->jobCard->items && $invoice->jobCard->items->count() > 0)
-        <div class="services-section">
-            <h3 class="section-title">Services Performed</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Service</th>
-                        <th>Description</th>
-                        <th class="text-center">Qty</th>
-                        <th class="text-right">Unit Price</th>
-                        <th class="text-right">Total</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($invoice->jobCard->items as $item)
-                    <tr>
-                        <td>{{ $item->serviceType->name }}</td>
-                        <td>{{ $item->description }}</td>
-                        <td class="text-center">{{ $item->quantity }}</td>
-                        <td class="text-right">LKR {{ number_format($item->unit_price, 2) }}</td>
-                        <td class="text-right">LKR {{ number_format($item->total_price, 2) }}</td>
-                    </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-        @endif
-
-        <!-- Materials Section -->
-        @if($invoice->jobCard && $invoice->jobCard->materials && $invoice->jobCard->materials->count() > 0)
-        <div class="services-section">
-            <h3 class="section-title">Materials Used</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Material</th>
-                        <th>Description</th>
-                        <th class="text-center">Qty</th>
-                        <th class="text-right">Unit Price</th>
-                        <th class="text-right">Total</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($invoice->jobCard->materials as $material)
-                    <tr>
-                        <td>{{ $material->product->name }}</td>
-                        <td>{{ $material->product->description ?? 'N/A' }}</td>
-                        <td class="text-center">{{ $material->quantity }}</td>
-                        <td class="text-right">LKR {{ number_format($material->unit_price, 2) }}</td>
-                        <td class="text-right">LKR {{ number_format($material->total_price, 2) }}</td>
-                    </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-        @endif
-
-        <!-- Totals Section -->
-        <div class="totals-section">
-            <table class="totals-table">
-                <tr>
-                    <td><strong>Subtotal:</strong></td>
-                    <td class="text-right">LKR {{ number_format($invoice->subtotal, 2) }}</td>
-                </tr>
-                @if($invoice->tax_amount > 0)
-                <tr>
-                    <td><strong>Tax:</strong></td>
-                    <td class="text-right">LKR {{ number_format($invoice->tax_amount, 2) }}</td>
-                </tr>
-                @endif
-                @if($invoice->discount_amount > 0)
-                <tr>
-                    <td><strong>Discount:</strong></td>
-                    <td class="text-right">-LKR {{ number_format($invoice->discount_amount, 2) }}</td>
-                </tr>
-                @endif
-                <tr>
-                    <td><strong>Total Amount:</strong></td>
-                    <td class="text-right">LKR {{ number_format($invoice->total_amount, 2) }}</td>
-                </tr>
-                <tr>
-                    <td><strong>Balance Due:</strong></td>
-                    <td class="text-right">LKR {{ number_format($invoice->balance, 2) }}</td>
-                </tr>
-            </table>
-        </div>
-
-        <!-- Notes Section -->
         @if($invoice->notes)
-        <div class="notes-section">
-            <div class="notes-box">
-                <p><strong>Notes:</strong></p>
-                <p>{{ $invoice->notes }}</p>
-            </div>
+        <!-- Notes -->
+        <div style="margin: 8px 0; padding: 6px; background: #f9f9f9; border-left: 3px solid #1e40af; font-size: 9px;">
+            <strong>Notes:</strong> {{ $invoice->notes }}
         </div>
         @endif
 
-        <!-- Footer -->
-        <div class="footer">
-            <p><strong>Service Center - SurgeQ System</strong></p>
-            <p>Thank you for your business! Please keep this invoice for your records.</p>
-            <p>Generated on {{ now()->format('M j, Y \a\t g:i A') }}</p>
-        </div>
+        <!-- Thank You -->
+        <div class="thank-you">THANK YOU</div>
     </div>
 </body>
 </html>

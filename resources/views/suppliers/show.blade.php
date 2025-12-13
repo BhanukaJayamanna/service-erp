@@ -115,7 +115,7 @@
                             </div>
                             <div>
                                 <dt class="text-sm font-medium text-gray-500">Member Since</dt>
-                                <dd class="mt-1 text-sm text-gray-900">{{ $supplier->created_at->format('F d, Y') }}</dd>
+                                <dd class="mt-1 text-sm text-gray-900">{{ $supplier->created_at->format('Y/m/d') }}</dd>
                             </div>
                         </div>
                     </div>

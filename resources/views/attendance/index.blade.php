@@ -96,13 +96,13 @@
                     <div class="col-md-3">
                         <div class="form-group">
                             <label for="date_from">Date From</label>
-                            <input type="date" class="enterprise-input" id="date_from" name="date_from" value="{{ request('date_from') }}">
+                            <input type="date" class="enterprise-input" id="date_from" name="date_from" value="{{ request('date_from') }}" placeholder="yyyy/mm/dd">
                         </div>
                     </div>
                     <div class="col-md-3">
                         <div class="form-group">
                             <label for="date_to">Date To</label>
-                            <input type="date" class="enterprise-input" id="date_to" name="date_to" value="{{ request('date_to') }}">
+                            <input type="date" class="enterprise-input" id="date_to" name="date_to" value="{{ request('date_to') }}" placeholder="yyyy/mm/dd">
                         </div>
                     </div>
                     <div class="col-md-3">
@@ -163,7 +163,7 @@
                         @foreach($attendanceRecords as $record)
                         <tr>
                             <td>{{ $record->employee->first_name }} {{ $record->employee->last_name }}</td>
-                            <td>{{ $record->attendance_date->format('M d, Y') }}</td>
+                            <td>{{ $record->attendance_date->format('Y/m/d') }}</td>
                             <td>{{ $record->clock_in ?? 'N/A' }}</td>
                             <td>{{ $record->clock_out ?? 'N/A' }}</td>
                             <td>

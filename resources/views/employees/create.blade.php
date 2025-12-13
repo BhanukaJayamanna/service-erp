@@ -241,6 +241,7 @@
                                name="hire_date" 
                                value="{{ old('hire_date') }}"
                                class="enterprise-input @error('hire_date') border-red-300 @enderror" 
+                               placeholder="yyyy/mm/dd"
                                required>
                         @error('hire_date')
                             <p class="mt-1 text-sm text-red-600">{{ $message }}</p>

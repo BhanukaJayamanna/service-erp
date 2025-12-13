@@ -31,7 +31,9 @@ class JobCard extends Model
         'supervisor_comments',
         'approval_signature',
         'approval_metadata',
-        'supervisor_reviewed_at'
+        'supervisor_reviewed_at',
+        'customer_rating',
+        'customer_feedback'
     ];
 
     protected $casts = [
@@ -39,6 +41,7 @@ class JobCard extends Model
         'tax_amount' => 'decimal:2',
         'discount_amount' => 'decimal:2',
         'total_amount' => 'decimal:2',
+        'customer_rating' => 'decimal:1',
         'started_at' => 'datetime',
         'completed_at' => 'datetime',
         'approved_at' => 'datetime',
@@ -111,9 +114,9 @@ class JobCard extends Model
         $materialTotal = $this->materials()->sum('total_cost');
         
         $this->subtotal = $serviceTotal + $materialTotal;
-        $this->tax_amount = $this->subtotal * 0.15; // Assuming 15% tax
+        $this->tax_amount = $this->subtotal * 0.0; // Default 0% tax
         $this->total_amount = $this->subtotal + $this->tax_amount - $this->discount_amount;
-        $this->save();
+        // Don't save here to prevent observer loops
     }
 
     /**
@@ -202,5 +205,26 @@ class JobCard extends Model
             'next_approver' => $workflow->currentApprover,
             'workflow' => $workflow
         ];
+    }
+
+    /**
+     * Check if this job card has an invoice.
+     */
+    public function hasInvoice(): bool
+    {
+        // Force a fresh database check instead of relying on loaded relationships
+        return Invoice::where('job_card_id', $this->id)->exists();
+    }
+
+    /**
+     * Get the invoice URL for this job card.
+     */
+    public function getInvoiceUrl(): ?string
+    {
+        $invoice = Invoice::where('job_card_id', $this->id)->first();
+        if ($invoice) {
+            return route('invoices.show', $invoice);
+        }
+        return null;
     }
 }

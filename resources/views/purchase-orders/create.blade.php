@@ -82,7 +82,8 @@
                                id="order_date" 
                                name="order_date" 
                                x-model="form.order_date"
-                               class="enterprise-input" 
+                               class="enterprise-input"
+                               placeholder="yyyy/mm/dd"
                                required>
                     </div>
 
@@ -93,7 +94,8 @@
                                id="expected_date" 
                                name="expected_date" 
                                x-model="form.expected_date"
-                               class="enterprise-input">
+                               class="enterprise-input"
+                               placeholder="yyyy/mm/dd">
                     </div>
                 </div>
 

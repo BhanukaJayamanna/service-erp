@@ -43,31 +43,6 @@
                 @endif
             </a>
         </li>
-        
-        <!-- Vehicle-Material Compatibility (Secondary Navigation) -->
-        <li>
-            <a href="{{ route('admin.vehicle-material-compatibility.index') }}" class="nav-secondary {{ request()->routeIs('admin.vehicle-material-compatibility.*') ? 'active' : '' }} group flex items-center gap-x-2.5 py-2 px-3 text-xs font-medium text-slate-400 hover:text-slate-200 transition-all" title="Vehicle-material compatibility management">
-                <div class="flex-shrink-0">
-                    <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                </div>
-                <span class="flex-1 truncate">Vehicle Compatibility</span>
-                @php
-                    $totalCompatibilityRules = \App\Models\VehicleMaterialCompatibility::where('is_active', true)->count();
-                    $incompatibleRules = \App\Models\VehicleMaterialCompatibility::where('is_active', true)->where('compatibility_type', 'incompatible')->count();
-                @endphp
-                @if($totalCompatibilityRules > 0)
-                    <span class="nav-badge info">{{ $totalCompatibilityRules }}</span>
-                @endif
-                @if($incompatibleRules > 0)
-                    <span class="nav-badge warning ml-1">⚠{{ $incompatibleRules }}</span>
-                @endif
-                @if(request()->routeIs('admin.vehicle-material-compatibility.*'))
-                    <div class="status-dot bg-blue-400 ml-1"></div>
-                @endif
-            </a>
-        </li>
     </ul>
 </li>
 
@@ -255,6 +230,27 @@
                 @endif
                 @if(request()->routeIs('products.*'))
                     <div class="status-dot bg-amber-400"></div>
+                @endif
+            </a>
+        </li>
+        <li>
+            <a href="{{ route('product-categories.index') }}" class="nav-item {{ request()->routeIs('product-categories.*') ? 'active' : '' }} group flex items-center gap-x-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 hover:text-white transition-all">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z" />
+                    </svg>
+                </div>
+                <span class="flex-1">Product Categories</span>
+                @php
+                    $totalCategories = \App\Models\ProductCategory::active()->count();
+                    $activeCategories = \App\Models\ProductCategory::active()->whereHas('products')->count();
+                @endphp
+                @if($totalCategories > 0)
+                    <span class="nav-badge info">{{ $totalCategories }}</span>
+                @endif
+                @if(request()->routeIs('product-categories.*'))
+                    <div class="status-dot bg-violet-400"></div>
                 @endif
             </a>
         </li>

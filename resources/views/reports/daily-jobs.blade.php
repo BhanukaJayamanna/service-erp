@@ -25,7 +25,7 @@
                     <div class="col-md-4">
                         <div class="form-group">
                             <label for="date">Date</label>
-                            <input type="date" class="enterprise-input" id="date" name="date" value="{{ request('date', $date) }}">
+                            <input type="date" class="enterprise-input" id="date" name="date" value="{{ request('date', $date) }}" placeholder="yyyy/mm/dd">
                         </div>
                     </div>
                     <div class="col-md-4">

@@ -5,7 +5,18 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Service Station System') }} - Login</title>
+        <title>{{ config('app.name', 'Vehicle Washing Centre Salawa') }} - Login</title>
+
+        <!-- Favicons (only if files exist) -->
+        @if(file_exists(public_path('favicon.ico')))
+            <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+        @endif
+        @if(file_exists(public_path('images/favicon-32x32.png')))
+            <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon-32x32.png') }}">
+        @endif
+        @if(file_exists(public_path('images/apple-touch-icon.png')))
+            <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
+        @endif
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">

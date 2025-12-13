@@ -3,58 +3,71 @@
 namespace App\Services;
 
 use App\Models\SmsLog;
-use Illuminate\Support\Facades\Http;
+use Twilio\Rest\Client;
 use Illuminate\Support\Facades\Log;
 
 class SmsService
 {
-    protected $apiUrl;
-    protected $apiKey;
-    protected $senderId;
+    protected $twilio;
+    protected $from;
 
     public function __construct()
     {
-        $this->apiUrl = config('sms.api_url');
-        $this->apiKey = config('sms.api_key');
-        $this->senderId = config('sms.sender_id');
+        $sid = config('services.twilio.sid');
+        $token = config('services.twilio.token');
+        $this->from = config('services.twilio.from');
+
+        if ($sid && $token) {
+            $this->twilio = new Client($sid, $token);
+        }
     }
 
     /**
-     * Send single SMS
+     * Send single SMS using Twilio
      */
     public function sendSms(string $phoneNumber, string $message, string $type = 'general'): bool
     {
+        if (!$this->twilio) {
+            Log::error('Twilio not configured');
+            $this->logSms($phoneNumber, $message, $type, false, 'Twilio not configured');
+            return false;
+        }
+
         try {
-            // Clean phone number
+            // Clean and format phone number
             $phoneNumber = $this->cleanPhoneNumber($phoneNumber);
             
-            // Prepare SMS data
-            $smsData = [
-                'api_key' => $this->apiKey,
-                'sender_id' => $this->senderId,
-                'message' => $message,
-                'phone' => $phoneNumber,
-            ];
+            $twilioMessage = $this->twilio->messages->create(
+                $phoneNumber,
+                [
+                    'from' => $this->from,
+                    'body' => $message
+                ]
+            );
 
-            // Send SMS via HTTP API
-            $response = Http::timeout(30)->post($this->apiUrl, $smsData);
+            // Log successful SMS
+            $this->logSms($phoneNumber, $message, $type, true, null, $twilioMessage->sid);
             
-            // Log the SMS
-            $this->logSms($phoneNumber, $message, $type, $response->successful());
+            Log::info("SMS sent successfully to {$phoneNumber}", [
+                'sid' => $twilioMessage->sid,
+                'status' => $twilioMessage->status
+            ]);
             
-            if ($response->successful()) {
-                Log::info("SMS sent successfully to {$phoneNumber}");
-                return true;
-            } else {
-                Log::error("SMS failed to {$phoneNumber}: " . $response->body());
-                return false;
-            }
-            
+            return true;
+
         } catch (\Exception $e) {
-            Log::error("SMS Exception: " . $e->getMessage());
+            Log::error("SMS failed to {$phoneNumber}: " . $e->getMessage());
             $this->logSms($phoneNumber, $message, $type, false, $e->getMessage());
             return false;
         }
+    }
+
+    /**
+     * Check if Twilio is properly configured
+     */
+    public function isConfigured(): bool
+    {
+        return !is_null($this->twilio);
     }
 
     /**
@@ -126,16 +139,24 @@ class SmsService
     }
 
     /**
-     * Clean phone number format
+     * Clean phone number format for Sri Lanka
      */
     private function cleanPhoneNumber(string $phoneNumber): string
     {
         // Remove all non-numeric characters
-        $cleaned = preg_replace('/[^0-9]/', '', $phoneNumber);
+        $cleaned = preg_replace('/[^0-9+]/', '', $phoneNumber);
         
-        // Add country code if not present (assuming India +91)
-        if (strlen($cleaned) === 10) {
-            $cleaned = '91' . $cleaned;
+        // If starts with 0, replace with +94 (Sri Lanka)
+        if (substr($cleaned, 0, 1) === '0') {
+            $cleaned = '+94' . substr($cleaned, 1);
+        }
+        // If doesn't start with +94 and is 9 digits, add +94
+        else if (!str_starts_with($cleaned, '+94') && strlen($cleaned) === 9) {
+            $cleaned = '+94' . $cleaned;
+        }
+        // If doesn't start with + and is 11 digits starting with 94, add +
+        else if (!str_starts_with($cleaned, '+') && strlen($cleaned) === 11 && str_starts_with($cleaned, '94')) {
+            $cleaned = '+' . $cleaned;
         }
         
         return $cleaned;
@@ -144,7 +165,7 @@ class SmsService
     /**
      * Log SMS activity
      */
-    private function logSms(string $phoneNumber, string $message, string $type, bool $success, string $error = null): void
+    private function logSms(string $phoneNumber, string $message, string $type, bool $success, string $error = null, string $twilioSid = null): void
     {
         SmsLog::create([
             'phone_number' => $phoneNumber,
@@ -152,6 +173,7 @@ class SmsService
             'type' => $type,
             'status' => $success ? 'sent' : 'failed',
             'error_message' => $error,
+            'twilio_sid' => $twilioSid,
             'sent_at' => now(),
             'sent_by' => auth()->id(),
         ]);

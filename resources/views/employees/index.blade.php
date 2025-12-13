@@ -198,7 +198,7 @@
                             <svg class="mr-2 h-4 w-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3a4 4 0 118 0v4m-4 16a3 3 0 100-6 3 3 0 000 6z" />
                             </svg>
-                            Joined {{ $employee->hire_date ? \Carbon\Carbon::parse($employee->hire_date)->format('Y/m') : 'N/A' }}
+                            Joined {{ $employee->hire_date ? \Carbon\Carbon::parse($employee->hire_date)->format('Y/m/d') : 'N/A' }}
                         </div>
 
                         @if($employee->basic_salary)

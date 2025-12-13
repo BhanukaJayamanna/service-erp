@@ -56,6 +56,26 @@
                     <div>
                         <h4 class="text-md font-medium text-gray-900 mb-4">Personal Information</h4>
                         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                            <!-- Customer Group -->
+                            <div>
+                                <label for="customer_group_id" class="enterprise-label">
+                                    Customer Group
+                                </label>
+                                <select id="customer_group_id" 
+                                        name="customer_group_id" 
+                                        class="enterprise-select @error('customer_group_id') border-red-500 focus:border-red-500 focus:ring-red-500 @enderror">
+                                    <option value="">No Group</option>
+                                    @foreach($groups as $group)
+                                        <option value="{{ $group->id }}" {{ old('customer_group_id', $customer->customer_group_id) == $group->id ? 'selected' : '' }}>
+                                            {{ $group->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('customer_group_id')
+                                    <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+
                             <div>
                                 <label for="name" class="enterprise-label">
                                     Full Name <span class="text-red-500">*</span>
@@ -121,7 +141,7 @@
                                        name="date_of_birth"
                                        value="{{ old('date_of_birth', $customer->date_of_birth?->format('Y-m-d')) }}"
                                        class="enterprise-input @error('date_of_birth') border-red-500 focus:border-red-500 focus:ring-red-500 @enderror"
-                                       placeholder="YYYY/MM/DD">
+                                       placeholder="yyyy/mm/dd">
                                 @error('date_of_birth')
                                     <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
                                 @enderror

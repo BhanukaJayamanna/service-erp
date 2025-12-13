@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -14,6 +15,7 @@ class Customer extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $fillable = [
+        'customer_group_id',
         'name',
         'email',
         'phone',
@@ -56,8 +58,14 @@ class Customer extends Authenticatable
                     ->withTimestamps();
     }
 
-    /**
-     * Get the job cards for this customer.
+    /**     * Get the group for this customer.
+     */
+    public function group(): BelongsTo
+    {
+        return $this->belongsTo(CustomerGroup::class, 'customer_group_id');
+    }
+
+    /**     * Get the job cards for this customer.
      */
     public function jobCards(): HasMany
     {

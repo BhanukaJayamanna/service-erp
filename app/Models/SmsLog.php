@@ -19,7 +19,9 @@ class SmsLog extends Model
         'reference_type',
         'reference_id',
         'cost',
-        'sent_by'
+        'sent_by',
+        'twilio_sid',
+        'error_message'
     ];
 
     protected $casts = [

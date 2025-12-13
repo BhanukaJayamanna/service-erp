@@ -76,6 +76,21 @@
                             <dd class="mt-1 text-lg text-gray-900 font-mono">{{ $customer->name }}</dd>
                         </div>
                         <div>
+                            <dt class="text-sm font-medium text-gray-500">Customer Group</dt>
+                            <dd class="mt-1">
+                                @if($customer->group)
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium text-white" 
+                                          style="background-color: {{ $customer->group->color }}">
+                                        {{ $customer->group->name }}
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800">
+                                        No Group
+                                    </span>
+                                @endif
+                            </dd>
+                        </div>
+                        <div>
                             <dt class="text-sm font-medium text-gray-500">Phone Number</dt>
                             <dd class="mt-1 text-sm text-gray-900">{{ $customer->phone }}</dd>
                         </div>

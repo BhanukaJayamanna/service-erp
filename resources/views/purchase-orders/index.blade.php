@@ -111,7 +111,7 @@
                            x-model="filters.date_from" 
                            @change="applyFilters()"
                            class="enterprise-input" 
-                           placeholder="From Date">
+                           placeholder="yyyy/mm/dd">
                 </div>
             </div>
         </div>
@@ -242,11 +242,11 @@
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="text-sm text-gray-900">
-                                        {{ $order->order_date ? \Carbon\Carbon::parse($order->order_date)->format('M d') : 'Not set' }}
+                                        {{ $order->order_date ? \Carbon\Carbon::parse($order->order_date)->format('Y/m/d') : 'Not set' }}
                                     </div>
                                     @if($order->expected_delivery)
                                         <div class="text-sm text-gray-500">
-                                            Due: {{ \Carbon\Carbon::parse($order->expected_delivery)->format('M d') }}
+                                            Due: {{ \Carbon\Carbon::parse($order->expected_delivery)->format('Y/m/d') }}
                                             @if(\Carbon\Carbon::parse($order->expected_delivery)->isPast() && $order->status !== 'completed')
                                                 <span class="text-red-500">(Overdue)</span>
                                             @endif

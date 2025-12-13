@@ -102,10 +102,13 @@ Route::prefix('system')->group(function () {
 |
 */
 
-// Service Station Management API Routes
-Route::middleware('web')->group(function () {
+// Service Station Management API Routes  
+Route::group(['middleware' => []], function () {
     // Vehicle service history
     Route::get('vehicles/{vehicle}/service-history', [App\Http\Controllers\VehicleController::class, 'getServiceHistory']);
+    
+    // Vehicle default materials
+    Route::get('vehicles/{vehicle}/default-materials', [App\Http\Controllers\VehicleController::class, 'getDefaultMaterials']);
     
     // Material suggestions
     Route::get('materials/suggestions', [App\Http\Controllers\ProductController::class, 'getMaterialSuggestions']);

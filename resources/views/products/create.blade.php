@@ -157,19 +157,11 @@
                                 class="enterprise-input" 
                                 required>
                             <option value="">Select Category</option>
-                            <option value="lubricants">Lubricants</option>
-                            <option value="filters">Filters</option>
-                            <option value="brake_parts">Brake Parts</option>
-                            <option value="engine_parts">Engine Parts</option>
-                            <option value="electrical">Electrical</option>
-                            <option value="suspension">Suspension</option>
-                            <option value="tires">Tires & Wheels</option>
-                            <option value="batteries">Batteries</option>
-                            <option value="tools">Tools & Equipment</option>
-                            <option value="accessories">Accessories</option>
-                            <option value="chemicals">Chemicals & Cleaners</option>
-                            <option value="other">Other</option>
+                            @foreach($categories as $category)
+                            <option value="{{ $category->name }}">{{ $category->name }} ({{ $category->code }})</option>
+                            @endforeach
                         </select>
+                        <input type="hidden" name="category_id" x-bind:value="getCategoryId()">
                     </div>
 
                     <div>
@@ -470,6 +462,12 @@ function productForm() {
             const prefix = this.form.category ? this.form.category.substring(0, 3).toUpperCase() : 'PRD';
             const timestamp = Date.now().toString().slice(-6);
             this.form.code = `${prefix}-${timestamp}`;
+        },
+
+        getCategoryId() {
+            const categories = @json($categories);
+            const selectedCategory = categories.find(cat => cat.name === this.form.category);
+            return selectedCategory ? selectedCategory.id : '';
         },
 
         async submitForm() {

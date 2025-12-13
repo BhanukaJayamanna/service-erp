@@ -77,7 +77,8 @@
                     <div>
                         <label for="expected_delivery_date" class="block text-sm font-semibold text-gray-700 mb-2">Expected Delivery Date</label>
                         <input type="date" id="expected_delivery_date" name="expected_delivery_date" 
-                               value="{{ old('expected_delivery_date', $purchaseOrder->expected_delivery_date?->format('Y-m-d')) }}" 
+                               value="{{ old('expected_delivery_date', $purchaseOrder->expected_delivery_date?->format('Y/m/d')) }}" 
+                               placeholder="yyyy/mm/dd"
                                class="enterprise-input">
                         @error('expected_delivery_date')
                             <p class="mt-1 text-sm text-red-600">{{ $message }}</p>

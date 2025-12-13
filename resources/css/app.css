@@ -72,6 +72,14 @@
         @apply inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-amber-600 border border-amber-600 rounded-lg hover:bg-amber-700 transition-all duration-200 shadow-sm;
     }
     
+    .enterprise-btn-blue {
+        @apply inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-blue-600 border border-blue-600 rounded-lg hover:bg-blue-700 transition-all duration-200 shadow-sm;
+    }
+    
+    .enterprise-btn-purple {
+        @apply inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-purple-600 border border-purple-600 rounded-lg hover:bg-purple-700 transition-all duration-200 shadow-sm;
+    }
+    
     .enterprise-button {
         @apply inline-flex items-center justify-center px-6 py-3 text-base font-medium text-white bg-blue-600 border border-blue-600 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200 shadow-sm;
     }
@@ -117,7 +125,7 @@
     
     /* Metric Card Components */
     .metric-card {
-        @apply bg-white border border-gray-200 rounded-xl shadow-sm transition-all duration-200 overflow-hidden;
+        @apply bg-white border border-gray-200 rounded-xl shadow-sm transition-all duration-200 overflow-hidden min-w-0;
     }
     
     .metric-card:hover {
@@ -384,6 +392,10 @@
         @apply text-purple-700 bg-purple-50 border-purple-300 hover:bg-purple-100 hover:border-purple-400;
     }
     
+    .action-link-indigo {
+        @apply text-indigo-700 bg-indigo-50 border-indigo-300 hover:bg-indigo-100 hover:border-indigo-400;
+    }
+    
     .action-link-danger {
         @apply text-red-700 bg-red-50 border-red-300 hover:bg-red-100 hover:border-red-400;
     }
@@ -516,6 +528,37 @@
     .enterprise-table-cell {
         @apply px-3 py-3;
     }
+}
+
+/* Date Input Styling */
+input[type="date"] {
+    font-family: inherit;
+}
+
+/* Date input placeholder styling */
+input[type="date"]::-webkit-datetime-edit-text {
+    color: #6B7280;
+}
+
+input[type="date"]::-webkit-datetime-edit-month-field {
+    color: #6B7280;
+}
+
+input[type="date"]::-webkit-datetime-edit-day-field {
+    color: #6B7280;
+}
+
+input[type="date"]::-webkit-datetime-edit-year-field {
+    color: #6B7280;
+}
+
+/* Ensure date inputs show placeholder when empty */
+input[type="date"]:invalid {
+    color: #6B7280;
+}
+
+input[type="date"]:focus:invalid {
+    color: #111827;
 }
 
 /* Print Styles */

@@ -64,6 +64,7 @@
                     <input type="date" 
                            name="date_from" 
                            value="{{ request('date_from') }}" 
+                           placeholder="yyyy/mm/dd"
                            class="enterprise-input">
                 </div>
 
@@ -73,6 +74,7 @@
                     <input type="date" 
                            name="date_to" 
                            value="{{ request('date_to') }}" 
+                           placeholder="yyyy/mm/dd"
                            class="enterprise-input">
                 </div>
 

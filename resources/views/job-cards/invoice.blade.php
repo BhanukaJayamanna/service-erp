@@ -497,7 +497,7 @@
                 <div class="invoice-details">
                     <div><strong>Invoice #:</strong> <span class="invoice-number">INV-{{ str_pad($jobCard->id, 6, '0', STR_PAD_LEFT) }}</span></div>
                     <div><strong>Job Card:</strong> {{ $jobCard->job_number ?? 'JOB-' . str_pad($jobCard->id, 4, '0', STR_PAD_LEFT) }}</div>
-                    <div><strong>Date:</strong> {{ now()->format('M d, Y') }}</div>
+                    <div><strong>Date:</strong> {{ now()->format('Y/m/d') }}</div>
                     <div><strong>Status:</strong> <span class="status-badge status-{{ $jobCard->status }}">{{ ucfirst(str_replace('_', ' ', $jobCard->status)) }}</span></div>
                 </div>
             </div>
@@ -581,11 +581,11 @@
             <div class="job-details-grid">
                 <div class="job-detail-item">
                     <div class="job-detail-label">Service Date</div>
-                    <div class="job-detail-value">{{ $jobCard->started_at ? $jobCard->started_at->format('M d, Y') : 'Not started' }}</div>
+                    <div class="job-detail-value">{{ $jobCard->started_at ? $jobCard->started_at->format('Y/m/d') : 'Not started' }}</div>
                 </div>
                 <div class="job-detail-item">
                     <div class="job-detail-label">Completion Date</div>
-                    <div class="job-detail-value">{{ $jobCard->completed_at ? $jobCard->completed_at->format('M d, Y') : 'In progress' }}</div>
+                    <div class="job-detail-value">{{ $jobCard->completed_at ? $jobCard->completed_at->format('Y/m/d') : 'In progress' }}</div>
                 </div>
                 <div class="job-detail-item">
                     <div class="job-detail-label">Technician</div>
@@ -710,7 +710,7 @@
                     <div>📍 123 Main Street, Colombo 07</div>
                 </div>
                 <div class="footer-timestamp">
-                    Generated: {{ now()->format('M d, Y \a\t H:i:s') }}
+                    Generated: {{ now()->format('Y/m/d \a\t H:i:s') }}
                 </div>
             </div>
         </div>

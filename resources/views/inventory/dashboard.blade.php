@@ -25,7 +25,7 @@
 
 @section('content')
 <!-- Stats Cards -->
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-8">
     <!-- Total Products -->
     <div class="metric-card">
         <div class="px-6 py-5">
@@ -103,7 +103,10 @@
                 <div class="ml-5 w-0 flex-1">
                     <dl>
                         <dt class="text-sm font-medium text-gray-500 truncate">Cost Value</dt>
-                        <dd class="text-2xl font-bold text-gray-900">LKR {{ number_format($stats['total_value'], 2) }}</dd>
+                        <dd class="text-xl font-bold text-gray-900" title="LKR {{ number_format($stats['total_value'], 2) }}">
+                            LKR {{ $stats['total_value_formatted'] }}
+                        </dd>
+                        <dd class="text-xs text-gray-500 mt-1">{{ number_format($stats['total_value'], 0) }}</dd>
                     </dl>
                 </div>
             </div>
@@ -124,7 +127,10 @@
                 <div class="ml-5 w-0 flex-1">
                     <dl>
                         <dt class="text-sm font-medium text-gray-500 truncate">Selling Value</dt>
-                        <dd class="text-2xl font-bold text-gray-900">LKR {{ number_format($stats['total_selling_value'], 2) }}</dd>
+                        <dd class="text-xl font-bold text-gray-900" title="LKR {{ number_format($stats['total_selling_value'], 2) }}">
+                            LKR {{ $stats['total_selling_value_formatted'] }}
+                        </dd>
+                        <dd class="text-xs text-gray-500 mt-1">{{ number_format($stats['total_selling_value'], 0) }}</dd>
                     </dl>
                 </div>
             </div>
